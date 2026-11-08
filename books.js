@@ -124,8 +124,8 @@ window.BOOKS = [
       { label: "粉丝整理 LLTP 期数表", url: "" },
       { label: "豆瓣条目页", url: "https://book.douban.com/subject/30225784/" }
     ],
-    xiaohongshuUrl: "",
-    xiaohongshuNoteTitle: "",
+    xiaohongshuUrl: "https://www.xiaohongshu.com/explore/6aeee85d000000001200f820",
+    xiaohongshuNoteTitle: "人类令我百思不得其解",
     lastVerified: "2026-10-15",
     lastUpdated: "",
     note: "",
