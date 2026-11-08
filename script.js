@@ -297,7 +297,7 @@
     var noteId = mobile ? xhsNoteId(u) : "";
     var btn = el("button", {
       cls: "btn primary small",
-      text: noteId ? "打开小红书笔记" : "复制链接去小红书",
+      text: noteId ? "打开小红书1" : "复制链接去小红书",
       attrs: { type: "button" }
     });
     btn.addEventListener("click", function () {
@@ -310,7 +310,7 @@
     if (noteId) {
       var copyBtn = el("button", {
         cls: "btn ghost small",
-        text: "复制网页链接",
+        text: "打开小红书2",
         attrs: { type: "button" }
       });
       copyBtn.addEventListener("click", function () { copyText(u, copyBtn, "已复制"); });
@@ -321,7 +321,7 @@
     if (app) {
       nodes.push(el("div", {
         cls: "xhs-tip",
-        text: "当前在" + app + "内置浏览器中，可能会拦截打开 App。若没有跳转，请用右上角菜单选择「在浏览器中打开」后重试；也可先复制网页链接备用。"
+        text: "当前在" + app + "内置浏览器中，可能会拦截打开 App。若没有跳转，请用右上角菜单选择「在浏览器中打开」后重试；也可先点「打开小红书2」复制链接备用。"
       }));
     }
     return nodes;
@@ -449,17 +449,90 @@
     ]);
   }
 
-  /* ---------------- 顶部导航 ---------------- */
-
+  /* ---------------- 顶部导航 ----------------
+     桌面端为一行文字链接；手机端改为右侧抽屉：
+     点「菜单」滑出，遮罩 / Esc / 关闭键 / 点任一导航项均可收起。
+     打开时锁背景滚动、焦点留在抽屉内，收起后焦点回到菜单键。 */
   function initNav() {
     var toggle = document.querySelector(".mh-toggle");
-    var links = document.querySelector(".mh-nav");
-    if (toggle && links) {
-      toggle.addEventListener("click", function () {
-        links.classList.toggle("open");
-        toggle.setAttribute("aria-expanded", links.classList.contains("open") ? "true" : "false");
+    var nav = document.querySelector(".mh-nav");
+    var header = document.querySelector(".masthead");
+    if (!toggle || !nav || !header) return;
+
+    if (!nav.id) nav.id = "mhNav";
+    toggle.setAttribute("aria-controls", nav.id);
+
+    // 抽屉标题栏 + 关闭键（桌面端由 CSS 隐藏）
+    var headBar = el("div", { cls: "mh-nav-head" }, [
+      el("span", { cls: "mh-nav-title", text: "菜单" }),
+      el("button", { cls: "mh-close", text: "×", attrs: { type: "button", "aria-label": "关闭菜单" } })
+    ]);
+    nav.insertBefore(headBar, nav.firstChild);
+    var closeBtn = headBar.querySelector(".mh-close");
+
+    // 遮罩：点击空白处收起；放在 header 内，与抽屉同一层叠上下文
+    var scrim = el("div", { cls: "mh-scrim", attrs: { "aria-hidden": "true" } });
+    header.appendChild(scrim);
+
+    var mq = window.matchMedia("(max-width: 720px)");
+    var open = false;
+
+    // 抽屉打开时把 header 之外的内容设为 inert，读屏与 Tab 都不会跑到背景页
+    function setOutsideInert(on) {
+      Array.prototype.slice.call(document.body.children).forEach(function (n) {
+        if (n !== header && n.tagName !== "SCRIPT") n.inert = on;
       });
     }
+
+    function focusables() {
+      return Array.prototype.slice.call(nav.querySelectorAll('a[href], button:not([disabled])'));
+    }
+
+    function setOpen(next, restoreFocus) {
+      if (next && !mq.matches) return;   // 只在手机断点内生效
+      if (open === next) return;
+      open = next;
+      nav.classList.toggle("open", open);
+      scrim.classList.toggle("show", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+      document.documentElement.classList.toggle("nav-open", open);
+      document.body.classList.toggle("nav-open", open);
+      setOutsideInert(open);
+      if (open) {
+        closeBtn.focus();
+      } else if (restoreFocus !== false) {
+        toggle.focus();
+      }
+    }
+
+    toggle.addEventListener("click", function () { setOpen(!open); });
+    closeBtn.addEventListener("click", function () { setOpen(false); });
+    scrim.addEventListener("click", function () { setOpen(false); });
+    nav.addEventListener("click", function (e) {
+      var link = e.target.closest ? e.target.closest("a") : null;
+      if (link) setOpen(false, false);   // 跳转/锚点跳转时无需把焦点还给菜单键
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!open) return;
+      if (e.key === "Escape") { e.preventDefault(); setOpen(false); return; }
+      if (e.key !== "Tab") return;
+      var f = focusables();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    // 拉宽到桌面断点时收起，避免抽屉状态残留
+    function onBreakpoint(e) { if (!e.matches) setOpen(false, false); }
+    if (mq.addEventListener) mq.addEventListener("change", onBreakpoint);
+    else if (mq.addListener) mq.addListener(onBreakpoint);
+
+    // 从往返缓存（bfcache）恢复时，清掉可能残留的打开状态
+    window.addEventListener("pageshow", function (e) { if (e.persisted) setOpen(false, false); });
+
     var page = document.body.getAttribute("data-page");
     var map = { episodes: "episodes", books: "books", book: "books", movies: "films", movie: "films", films: "films", network: "network", journal: "journal", about: "about" };
     var active = map[page] || "";
@@ -573,9 +646,17 @@
     });
   }
 
-  /* 精选：只收录「已发布真实笔记链接」的条目；合集排在单本之前 */
+  /* 精选：只收录「已发布真实笔记链接」的条目；合集排在单本之前。
+     上限 4 张：系列总览、番外固定，其余名额给最新发布的带读笔记。 */
   var NOTE_KIND_LABEL = { list: "系列总览", shelf: "番外", note: "带读笔记" };
   var NOTE_KIND_ORDER = { list: 0, shelf: 1, note: 2 };
+  var SPOTLIGHT_MAX = 4;
+
+  // 小红书笔记 ID 前 8 位是十六进制时间戳，用它判断哪篇笔记发布得更晚
+  function xhsNoteTime(url) {
+    var id = xhsNoteId(url);
+    return id ? (parseInt(id.slice(0, 8), 16) || 0) : 0;
+  }
 
   function renderSpotlight() {
     var host = document.getElementById("spotGrid");
@@ -592,7 +673,8 @@
           title: e.title,
           note: e.xiaohongshuNoteTitle,
           url: e.xiaohongshuUrl,
-          noteType: e.xiaohongshuType
+          noteType: e.xiaohongshuType,
+          ep: e.episodeNumber == null ? 0 : e.episodeNumber
         });
       }
     });
@@ -601,7 +683,16 @@
         items.push({ kind: s.kind || "list", href: "", no: s.scope || "全系列", title: s.title, orig: "", note: "", url: s.url, noteType: s.xiaohongshuType });
       }
     });
-    items.sort(function (a, b) { return NOTE_KIND_ORDER[a.kind] - NOTE_KIND_ORDER[b.kind]; });
+
+    var fixed = items.filter(function (it) { return it.kind === "list" || it.kind === "shelf"; });
+    var notes = items.filter(function (it) { return it.kind !== "list" && it.kind !== "shelf"; });
+    fixed.sort(function (a, b) { return NOTE_KIND_ORDER[a.kind] - NOTE_KIND_ORDER[b.kind]; });
+    notes.sort(function (a, b) {
+      var d = xhsNoteTime(b.url) - xhsNoteTime(a.url);
+      if (d) return d;
+      return (b.ep || 0) - (a.ep || 0);   // 取不到笔记时间时，按期数从新到旧
+    });
+    items = fixed.concat(notes.slice(0, Math.max(0, SPOTLIGHT_MAX - fixed.length)));
 
     if (!items.length) {
       host.appendChild(el("div", { cls: "empty" }, [

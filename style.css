@@ -227,6 +227,8 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 
   width: 42px; height: 34px; border-radius: var(--radius); cursor: pointer;
   font-family: var(--font-mono); letter-spacing: .1em;
 }
+/* 抽屉专用的标题栏与遮罩，桌面端不参与布局；由 script.js 注入 */
+.mh-nav-head, .mh-scrim { display: none; }
 
 /* 置顶公告 */
 .site-notice { background: var(--ink); color: var(--paper); }
@@ -763,16 +765,60 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 
 @media (max-width: 720px) {
   :root { --gut: 20px; --sp-6: 52px; --sp-7: 72px; }
 
-  /* 移动端：可操作的简化导航 */
-  .mh-inner { flex-wrap: wrap; padding: 10px var(--gut); }
+  /* 移动端：右侧抽屉导航（桌面端完全不受影响） */
+  .mh-inner { padding: 10px var(--gut); }
+  .masthead { backdrop-filter: none; background: var(--paper); } /* backdrop-filter 会让 fixed 子元素改以 header 为基准 */
   .mh-toggle { display: block; }
+  html.nav-open, body.nav-open { overflow: hidden; }             /* 抽屉打开时锁背景滚动 */
+  body.nav-open .masthead { z-index: 100; }                      /* 抬到搜索下拉（70）之上 */
+
   .mh-nav {
-    order: 5; width: 100%; margin-left: 0; flex-direction: column; align-items: stretch;
-    max-height: 0; overflow: hidden; transition: max-height var(--dur) var(--ease);
+    position: fixed; top: 0; right: 0; bottom: 0; left: auto;
+    width: min(78vw, 320px); max-width: 100%;
+    margin: 0; z-index: 2;
+    padding: calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: stretch; gap: 0;
+    background: var(--paper);
+    border-left: var(--hair) solid var(--ink);
+    overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform var(--dur) var(--ease), visibility 0s linear var(--dur);
   }
-  .mh-nav.open { max-height: 300px; padding-top: 10px; border-top: var(--hair) solid var(--rule); margin-top: 10px; }
-  .mh-nav a { padding: 12px 4px; border-bottom: var(--hair) solid var(--rule-2); }
-  .mh-nav a.active { box-shadow: inset 3px 0 0 var(--vermilion); padding-left: 10px; }
+  .mh-nav.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform var(--dur) var(--ease), visibility 0s;
+  }
+  .mh-nav-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; padding-bottom: 12px;
+    border-bottom: var(--hair) solid var(--ink);
+  }
+  .mh-nav-title { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
+  .mh-close {
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; margin: -10px -10px -10px 0;
+    border: 0; background: none; border-radius: var(--radius); cursor: pointer;
+    font-family: var(--font-mono); font-size: 22px; line-height: 1; color: var(--ink-2);
+  }
+  .mh-close:hover { color: var(--vermilion); }
+  .mh-nav a {
+    display: flex; align-items: center;
+    min-height: 52px; padding: 0 4px;
+    font-size: 15px; letter-spacing: .1em;
+    border-bottom: var(--hair) solid var(--rule-2);
+  }
+  .mh-nav a.active {
+    box-shadow: inset 3px 0 0 var(--vermilion); padding-left: 10px;
+  }
+  .mh-scrim {
+    display: block; position: fixed; inset: 0; z-index: 1;
+    background: rgba(37, 36, 32, .42);
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .mh-scrim.show { opacity: 1; pointer-events: auto; }
 
   .hero { padding-top: var(--sp-5); }
   .hero-title { line-height: .96; }
