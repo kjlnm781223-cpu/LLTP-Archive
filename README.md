@@ -254,7 +254,7 @@ window.SERIES_NOTES = [
 ## 11. 如何部署到 GitHub Pages
 
 - 仓库：`https://github.com/kjlnm781223-cpu/LLTP-Archive`（公开）
-- 线上：`https://kjlnm781223-cpu.github.io/LLTP-Archive/`
+- 线上：`https://lltp-archive.cn/`（自定义域名；GitHub Pages 原始地址 `https://kjlnm781223-cpu.github.io/LLTP-Archive/` 会 301 跳转到它）
 - 托管：GitHub Pages，部署源 = `main` 分支根目录，**免备案**
 
 更新流程：
@@ -547,11 +547,11 @@ window.ReadingStatus.version                          // 存储结构版本（�
 ## 20. SEO 与部署后检查
 
 ```bash
-node gen-seo.mjs --site-url https://kjlnm781223-cpu.github.io/LLTP-Archive/  # 生成 sitemap / robots / meta
+node gen-seo.mjs  # 生成 sitemap / robots / meta（默认使用 https://lltp-archive.cn，可用 --site-url 覆盖）
 ```
 
-- **已生成**：当前线上地址为 `https://kjlnm781223-cpu.github.io/LLTP-Archive/`，执行上面的命令即可生成 sitemap、robots 与 canonical/分享 URL；**换成自定义域名后要用新域名重跑**。
-- 已上线：`sitemap.xml`（67 条 URL，覆盖首页 / 电影索引 / 全部期数 / 书籍 / 电影详情）与 `robots.txt` 随站点发布；`robots.txt` 已屏蔽 `share-studio.html`。
+- **已生成**：当前线上地址为 `https://lltp-archive.cn/`，执行上面的命令即可生成 sitemap、robots 与 canonical/分享 URL；**换域名后用新域名重跑**。
+- 已上线：`sitemap.xml`（68 条 URL，覆盖首页 / 电影索引 / 阅读路线 / 全部期数 / 书籍 / 电影详情）与 `robots.txt` 随站点发布；`robots.txt` 已屏蔽 `share-studio.html`。
 - **尚未向搜索引擎提交 sitemap**（提交需配合外链才有意义）。
 - 已配置：`canonical`、`og:title / og:description / og:url / og:image`、`twitter:card`、
   分享预览图 `assets/og-cover.png`（1200×630，站点自己生成，无版权素材）。
@@ -596,7 +596,7 @@ npm i qrcode && node gen-qr.mjs
 **尚未完成的事项（不声称已上线）**：
 
 - 阅读标记**没有任何前端按钮**，用户目前无法在页面上标记
-- 未配置自定义域名；`canonical`、OG URL、`sitemap.xml` / `robots.txt` 均使用 GitHub Pages 地址（`https://kjlnm781223-cpu.github.io/LLTP-Archive/`）
+- 已配置自定义域名 `lltp-archive.cn`；`canonical`、OG URL、`sitemap.xml` / `robots.txt` 均使用该域名（`https://lltp-archive.cn/`）
 - 详情页无法按条目生成独立分享预览
 - 中字回放只覆盖 15 / 28 期；其余期数无中字来源
 - `releaseDate`、官方来源链接仍为空（无可核实来源）
