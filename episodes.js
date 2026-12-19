@@ -6,7 +6,7 @@
  * 数据说明：
  * - 期数 / 片名 / 书名 / 类型，来自粉丝整理的 LLTP 期数表 + 小百合研究所
  *   「文学委员小莉的推书/电影合集」（2026-10 核对）。
- * - 全部 28 期的作品名已确认，不再有「片名待核实」占位。
+ * - 全部 29 期的作品名已确认，不再有「片名待核实」占位。
  * - releaseDate 与 officialUrl 仍留空：前者没有权威来源，后者只见到粉丝中字搬运，
  *   一律不写入（宁缺勿编）。
  * - note 用于记录「同一作品的不同译名」等核对备注，避免读者对不上号。
@@ -603,24 +603,25 @@ window.EPISODES = [
     ]
   },
   {
-    id: "episode-frankenstein",
-    episodeNumber: null,
-    title: "第 29 期预告 · 弗兰肯斯坦",
+    id: "episode-029",
+    episodeNumber: 29,
+    title: "弗兰肯斯坦",
     englishTitle: "Frankenstein",
-    kind: "extra",
-    preview: true,          // 预告：笔记只在预告详情页显示，不进首页「精选」
+    kind: "book",
     releaseDate: "",
-    summary: "第 29 期预告：玛丽·雪莱《弗兰肯斯坦》——科学家维克多用尸块造出生命，又因为恐惧抛弃了它，从此被自己造出的怪物纠缠。",
-    note: "第 29 期预告，正片播出后更新。",
+    summary: "共读玛丽·雪莱《弗兰肯斯坦》——科学家维克多用尸块拼出一个人造生命，又因为它的模样转身逃走；被造出来的怪物没人爱、没人教，于是回头报复造它的人。",
+    note: "",
     officialUrl: "",
-    xiaohongshuUrl: "https://www.xiaohongshu.com/explore/6ac36c2a000000000a025848",
-    xiaohongshuNoteTitle: "LLTP#29预告 《弗兰肯斯坦》",
+    xiaohongshuUrl: "https://www.xiaohongshu.com/explore/6b2656c9000000002a0077b7",
+    xiaohongshuNoteTitle: "虽然心情很复杂，但还是庆幸读了这本书",
     bookIds: ["book-037"],
     movieIds: [],
-    verificationStatus: "needs-review",
-    lastVerified: "",
-    lastUpdated: "",
-    replays: []
+    verificationStatus: "confirmed",
+    lastVerified: "2026-12-19",
+    lastUpdated: "2026-12-19",
+    replays: [
+      { url: "https://www.bilibili.com/video/BV1iGsT6yEJL/", by: "看我闪击印度" }
+    ]
   }
 ];
 
@@ -640,11 +641,11 @@ window.NOTE_AUTHOR = "缘浅";
  */
 window.SITE_NOTICE = {
   active: true,
-  label: "下一期预告",
-  title: "第 29 期预告 · 弗兰肯斯坦",
-  text: "玛丽·雪莱《弗兰肯斯坦》——预告已放出，正片发布后这里会更新。",
-  episodeId: "episode-frankenstein",
-  updatedAt: ""
+  label: "新一期已发布",
+  title: "第 29 期 · 弗兰肯斯坦",
+  text: "玛丽·雪莱《弗兰肯斯坦》——正片与带读笔记都已上线。",
+  episodeId: "episode-029",
+  updatedAt: "2026-12-19"
 };
 
 /**

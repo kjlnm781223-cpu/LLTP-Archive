@@ -160,7 +160,7 @@ console.log("  书籍 " + BOOKS.length + " · 电影 " + MOVIES.length + " · �
 console.log("  正片 " + epNumbers.length + " 期（" + epNumbers[0] + "–" + epNumbers[epNumbers.length - 1] + "）· 番外/预告 " + EPISODES.filter((e) => e.episodeNumber == null).length);
 console.log("  中字回放覆盖 " + EPISODES.filter((e) => (e.replays || []).length).length + " 期");
 console.log("  待核对条目 " + [...BOOKS, ...MOVIES, ...EPISODES].filter((o) => o.verificationStatus === "needs-review").length + " 条");
-check("正片期数为 1–28 连续", epNumbers.length === 28 && epNumbers[0] === 1 && epNumbers[27] === 28);
+check("正片期数为 1–29 连续", epNumbers.length === 29 && epNumbers[0] === 1 && epNumbers[28] === 29);
 check("公告指向的期数存在", !SITE_NOTICE || !SITE_NOTICE.episodeId || EPISODES.some((e) => e.id === SITE_NOTICE.episodeId));
 
 /* ---------------- 汇总 ---------------- */

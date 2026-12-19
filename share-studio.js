@@ -20,7 +20,7 @@
   const typeNumber = (record, type) => {
     if (type === 'book') return record.id?.replace('book-', 'BOOK · ') || 'BOOK FILE';
     if (type === 'movie') return record.id?.replace('movie-', 'FILM · ') || 'FILM FILE';
-    return record.episodeNumber ? `EPISODE · ${String(record.episodeNumber).padStart(2, '0')}` : (record.id === 'episode-frankenstein' ? 'EP.029 · PREVIEW' : 'SPECIAL FILE');
+    return record.episodeNumber ? `EPISODE · ${String(record.episodeNumber).padStart(2, '0')}` : 'SPECIAL FILE';
   };
   const relatedNames = (record) => {
     const bookMap = new Map((window.BOOKS || []).map((b) => [b.id, b.title]));
@@ -31,7 +31,7 @@
     if (type === 'book') return { headline: record.title, subtitle: [record.author, record.originalTitle].filter(Boolean).join(' / '), note: record.summary || '一条来自 LLTP ARCHIVE 的作品档案。', tags: (record.tags || []).slice(0, 4).join(', ') };
     if (type === 'movie') return { headline: record.title, subtitle: [record.year, record.director, record.originalTitle].filter(Boolean).join(' / '), note: record.summary || '一条来自 LLTP ARCHIVE 的电影档案。', tags: 'FILM, LLTP ARCHIVE' };
     const works = relatedNames(record);
-    return { headline: record.title, subtitle: record.episodeNumber ? `EPISODE ${String(record.episodeNumber).padStart(2,'0')}` : (record.id === 'episode-frankenstein' ? 'EP.029 PREVIEW' : 'SPECIAL EPISODE'), note: [record.summary, works.length ? `关联作品：${works.slice(0, 4).join('、')}${works.length > 4 ? '等' : ''}` : ''].filter(Boolean).join('\n'), tags: [record.kind === 'extra' ? 'SPECIAL' : record.kind?.toUpperCase(), record.verificationStatus === 'needs-review' ? 'REVIEW' : 'ARCHIVED'].filter(Boolean).join(', ') };
+    return { headline: record.title, subtitle: record.episodeNumber ? `EPISODE ${String(record.episodeNumber).padStart(2,'0')}` : 'SPECIAL EPISODE', note: [record.summary, works.length ? `关联作品：${works.slice(0, 4).join('、')}${works.length > 4 ? '等' : ''}` : ''].filter(Boolean).join('\n'), tags: [record.kind === 'extra' ? 'SPECIAL' : record.kind?.toUpperCase(), record.verificationStatus === 'needs-review' ? 'REVIEW' : 'ARCHIVED'].filter(Boolean).join(', ') };
   };
   const currentCopy = () => ({ headline: headlineInput.value.trim(), subtitle: subtitleInput.value.trim(), note: noteInput.value.trim(), tags: tagInput.value.split(/[，,]/).map((x) => x.trim()).filter(Boolean).slice(0, 6) });
   const wrapText = (value, maxChars, maxLines = 3) => {
@@ -52,7 +52,6 @@
   const makeSvg = () => {
     const copy = currentCopy(); const type = currentType; const record = currentRecord; const template = templateSelect.value;
     const isReview = record.verificationStatus === 'needs-review';
-    const isPreview = record.id === 'episode-frankenstein';
     const palettes = template === 'index' ? ['#dce66b','#252420','#e45b46'] : template === 'collage' ? ['#b9acd9','#252420','#e45b46'] : ['#f5f0e8','#252420','#e45b46'];
     const [paper, ink, accent] = palettes;
     const titleLines = wrapText(copy.headline || 'Untitled record', template === 'index' ? 10 : 12, 4);
@@ -73,7 +72,7 @@
     const note = svgText(noteLines, 76, Math.min(noteY, 990), {size:25,lineHeight:1.55,fill:ink,weight:500,family:'DM Sans, Noto Sans SC, sans-serif'});
     let tags = ''; let tagX = 76; let tagY = 1150;
     tagList.forEach((tag, i) => { const width = Math.min(250, Math.max(90, [...tag].length * 21 + 34)); if (tagX + width > 1000) { tagX = 76; tagY += 55; } if (tagY < 1240) { tags += `<rect x="${tagX}" y="${tagY}" width="${width}" height="38" rx="0" fill="${i % 2 ? paper : accent}" stroke="${ink}" stroke-width="1.5"/><text x="${tagX + 16}" y="${tagY + 25}" font-family="DM Mono, monospace" font-size="15" fill="${ink}">${escapeXml(tag.toUpperCase())}</text>`; tagX += width + 12; } });
-    const statusPill = isPreview ? `<rect x="760" y="72" width="245" height="42" fill="#e45b46"/><text x="882" y="99" text-anchor="middle" font-family="DM Mono, monospace" font-size="16" fill="#fffdf8" letter-spacing="1">PREVIEW / 预告</text>` : isReview ? `<rect x="820" y="72" width="185" height="42" fill="#252420"/><text x="912" y="99" text-anchor="middle" font-family="DM Mono, monospace" font-size="16" fill="#f5f0e8" letter-spacing="1">REVIEW / 待核实</text>` : '';
+    const statusPill = isReview ? `<rect x="820" y="72" width="185" height="42" fill="#252420"/><text x="912" y="99" text-anchor="middle" font-family="DM Mono, monospace" font-size="16" fill="#f5f0e8" letter-spacing="1">REVIEW / 待核实</text>` : '';
     const footer = `<path d="M72 1270H1008" stroke="${ink}" stroke-width="2"/><text x="72" y="1310" fill="${ink}" font-family="DM Mono, monospace" font-size="18" letter-spacing="1">LLTP ARCHIVE</text><text x="1008" y="1310" text-anchor="end" fill="${ink}" font-family="DM Mono, monospace" font-size="14" letter-spacing=".6">UNOFFICIAL FAN ARCHIVE</text>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="${paper}"/>${shapes}<rect x="36" y="36" width="1008" height="1278" fill="none" stroke="${ink}" stroke-width="2"/>${top}${number}${statusPill}${title}${subtitle}${note}${tags}${footer}</svg>`;
   };
