@@ -58,13 +58,13 @@
             </div>
             <div class="search-results" id="searchResults" hidden></div>
           </div>
-          <p class="search-hint">输入即搜索 · 同时匹配书名、作者、片名、导演与期数</p>
+          <p class="search-hint">输入即搜索 · 纯数字只查对应期数</p>
         </div>
 
         <aside class="hero-collage" id="heroCollage" aria-label="档案摘录"></aside>
       </div>
 
-      <div class="hero-foot" id="heroStats"></div>
+      <nav class="hero-foot" id="heroStats" aria-label="按栏目浏览"></nav>
     </div>
   </section>
 
@@ -72,9 +72,12 @@
   <section class="section" id="spotlight">
     <div class="wrap">
       <div class="section-head">
-        <div>
+        <div class="spot-intro">
           <span class="sh-no">01 · 精选</span>
-          <h2>已发布的笔记与合集</h2>
+          <div class="spot-heading">
+            <h2>已发布的笔记与合集</h2>
+            <button type="button" class="notes-toggle" id="notesToggle" aria-controls="spotGrid" aria-expanded="false" hidden>全部笔记与合集</button>
+          </div>
           <div class="sub">Lily带你读好书系列，由缘浅制作：一期一本书，把直播内容整理成速通版。</div>
           <details class="xhs-profile">
             <summary class="xp-summary">

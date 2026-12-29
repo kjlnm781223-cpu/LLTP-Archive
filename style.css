@@ -373,6 +373,9 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 
 .collage-card .cc-m { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-4); margin-top: 4px; }
 .collage-card:nth-child(2) { transform: rotate(-1.1deg); }
 .collage-card:nth-child(3) { transform: rotate(.9deg); }
+.route-card { background: var(--acid); border-color: transparent; }
+.route-card .cc-no, .route-card .cc-m { color: var(--ink-2); }
+.route-card .cc-t { font-weight: 700; }
 
 /* Hero 页脚：真实统计 */
 .hero-foot {
@@ -380,12 +383,24 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 
   border-top: 2px solid var(--ink);
   display: flex; flex-wrap: wrap; gap: var(--sp-4);
 }
-.stat { display: flex; align-items: baseline; gap: 8px; }
+.stat { display: flex; align-items: baseline; gap: 8px; min-height: 44px; text-decoration: none; }
+.stat span::after { content: " ›"; color: var(--vermilion-d); }
+.stat:hover, .stat:focus-visible { color: var(--vermilion-d); }
+.stat:hover span, .stat:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+#episodes, #books, #films, #spotlight { scroll-margin-top: 16px; }
 .stat b { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 600; line-height: 1; }
 .stat span { font-family: var(--font-mono); font-size: var(--fs-meta); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 
 /* --------------------- 5. Spotlight / Browse ---------------------------- */
 .spot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); }
+.spot-intro { width: 100%; }
+.spot-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; }
+.spot-card[hidden], .notes-toggle[hidden] { display: none; }
+.notes-toggle {
+  border: 0; background: transparent; padding: 8px 0; min-height: 44px;
+  font: 600 var(--fs-sm) var(--font-sans); color: var(--vermilion-d); cursor: pointer;
+}
+.notes-toggle:hover, .notes-toggle:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .spot-card {
   display: flex; flex-direction: column; gap: 10px;
   background: var(--card); border: var(--hair) solid var(--ink);
@@ -610,6 +625,10 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 
 .detail-info .meta-row { margin-top: var(--sp-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .detail-info .byline { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-2); }
 .detail-info .byline b { font-family: var(--font-serif); font-size: 1.02rem; }
+.detail-info .extra-source {
+  display: inline-block; margin-top: 12px; font-size: var(--fs-sm);
+  color: var(--vermilion-d); text-underline-offset: 4px;
+}
 .detail-info .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .detail-info .summary { margin-top: var(--sp-3); font-size: 1.02rem; color: var(--ink-2); max-width: 62ch; }
 .note-line {
@@ -756,10 +775,9 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 
 /* ---------------------------- 11. Responsive ---------------------------- */
 @media (max-width: 1000px) {
   .hero-grid { grid-template-columns: 1fr; gap: var(--sp-4); }
-  .hero-collage { grid-template-columns: repeat(3, 1fr); }
+  .hero-collage { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .detail-head { grid-template-columns: 224px 1fr; gap: var(--sp-4); }
   .spot-grid { grid-template-columns: 1fr 1fr; }
-  .spot-grid > :nth-child(3) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 720px) {
@@ -824,13 +842,14 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 600; line-height: 
   .hero-title { line-height: .96; }
   .hero-collage { grid-template-columns: 1fr 1fr; }
   .collage-card:nth-child(2), .collage-card:nth-child(3) { transform: none; }
-  .hero-foot { gap: var(--sp-3); }
+  .hero-foot { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 4px; }
+  .stat { flex-direction: column; gap: 5px; }
+  .stat span { letter-spacing: 0; }
   .stat b { font-size: 1.5rem; }
 
   .search-box input { height: 50px; padding-right: 96px; }
 
   .spot-grid, .browse-grid { grid-template-columns: 1fr; }
-  .spot-grid > :nth-child(3) { grid-column: auto; }
   .browse-card .bc-n { font-size: 2rem; }
 
   .ep-grid { grid-template-columns: 1fr; }

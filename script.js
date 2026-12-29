@@ -124,23 +124,19 @@
     });
   }
 
-  /* 微信读书搜索词：
-     - 系列书只搜系列主名（如「哈利·波特」），避免搜到具体分册反而匹配不到；
-     - 有重名风险的书连作者一起搜，命中更准；
-     - 其余直接用书名。 */
+  // 默认搜书名。只对系列、同名书或仅查到英文条目的书使用特定搜索词。
   var WEREAD_SEARCH_KEYS = {
     "book-001": "哈利·波特",
     "book-019": "爱玛 简·奥斯汀",
-    "book-031": "波西·杰克逊",
-    "book-033": "我存在 玛姬·欧法洛"
+    "book-031": "波西·杰克逊"
   };
-  function wereadSearchKey(book) {
-    if (book && WEREAD_SEARCH_KEYS[book.id]) return WEREAD_SEARCH_KEYS[book.id];
-    return book ? book.title : "";
-  }
-  function wereadSearchUrl(book) {
-    var kw = wereadSearchKey(book);
-    return kw ? "https://weread.qq.com/web/search/books?keyword=" + encodeURIComponent(kw) : "";
+  function wereadButton(book) {
+    if (!book) return null;
+    var english = book.id === "book-032";
+    var kw = english ? book.originalTitle : (WEREAD_SEARCH_KEYS[book.id] || book.title);
+    if (!kw) return null;
+    var url = "https://weread.qq.com/web/search/books?keyword=" + encodeURIComponent(kw);
+    return externalBtn(english ? "微信读书搜英文版 ↗" : "微信读书搜本书 ↗", url, "ghost small");
   }
 
   /* 小红书电脑网页会强制登录，只有手机 App 能直接打开；
@@ -444,7 +440,7 @@
       el("div", { cls: "ep-meta" }, [
         epTypeBadge(ep),
         el("span", { text: bits.length ? ("关联 " + bits.join(" + ")) : "作品待补" }),
-        ep.xiaohongshuNoteTitle ? el("span", { cls: "badge draft", text: "有带读笔记" }) : null
+        ep.xiaohongshuNoteTitle ? el("span", { cls: "badge draft", text: ep.kind === "extra" ? "有番外合集" : "有带读笔记" }) : null
       ])
     ]);
   }
@@ -579,7 +575,8 @@
   /* ---------------- 首页 ---------------- */
 
   function renderHome() {
-    renderHero();
+    var notes = collectNotes();
+    renderHero(notes.length);
 
     var epGrid = document.getElementById("epGrid");
     if (epGrid) {
@@ -594,24 +591,24 @@
     initBookView();
     renderEpisodeTable();
     initEpisodeView();
-    renderSpotlight();
+    renderSpotlight(notes);
     renderMovieIndex();
     initSearch();
   }
 
   /* 首屏：真实统计 + 真实条目拼贴（不伪造任何数据） */
-  function renderHero() {
+  function renderHero(noteCount) {
     var stats = document.getElementById("heroStats");
     if (stats) {
       var items = [
-        [EPISODES.filter(function (e) { return e.episodeNumber != null; }).length, "期节目"],
-        [BOOKS.length, "本书籍"],
-        [MOVIES.length, "部电影"],
-        [collectNotes().length, "篇笔记 / 合集"]
+        [EPISODES.filter(function (e) { return e.episodeNumber != null; }).length, "期节目", "#episodes"],
+        [BOOKS.length, "本书籍", "#books"],
+        [MOVIES.length, "部电影", "#films"],
+        [noteCount, "篇笔记 / 合集", "#spotlight"]
       ];
       stats.textContent = "";
       items.forEach(function (it) {
-        stats.appendChild(el("div", { cls: "stat" }, [
+        stats.appendChild(el("a", { cls: "stat", href: it[2] }, [
           el("b", { text: String(it[0]) }),
           el("span", { text: it[1] })
         ]));
@@ -634,6 +631,11 @@
           el("div", { cls: "cc-m", text: w && w.originalTitle ? w.originalTitle : (e.englishTitle || "") })
         ]));
       });
+      col.appendChild(el("a", { cls: "collage-card route-card", href: "network.html" }, [
+        el("span", { cls: "cc-no", text: "阅读路线" }),
+        el("div", { cls: "cc-t", text: "从哪本开始？" }),
+        el("div", { cls: "cc-m", text: "按难度选书 →" })
+      ]));
     }
 
     /* 三个入口的真实数量 */
@@ -648,7 +650,7 @@
 
   /* 精选：只收录「已发布真实笔记链接」的条目；合集排在单本之前。
      上限 4 张：系列总览、番外固定，其余名额给最新发布的带读笔记。 */
-  var NOTE_KIND_LABEL = { list: "系列总览", shelf: "番外", note: "带读笔记" };
+  var NOTE_KIND_LABEL = { list: "系列总览", shelf: "番外合集", note: "带读笔记" };
   var NOTE_KIND_ORDER = { list: 0, shelf: 1, note: 2 };
   var SPOTLIGHT_MAX = 4;
 
@@ -658,30 +660,43 @@
     return id ? (parseInt(id.slice(0, 8), 16) || 0) : 0;
   }
 
-  function renderSpotlight() {
-    var host = document.getElementById("spotGrid");
-    if (!host) return;
-    host.textContent = "";
+  // 统计与精选复用同一份已发布清单。番外关联多本书，同一篇只出现一次。
+  function collectNotes() {
     var items = [];
+    var seen = new Set();
+    function add(it) {
+      var url = safeUrl(it.url);
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      items.push(it);
+    }
     EPISODES.forEach(function (e) {
-      if (e.preview) return;   // 预告笔记只在预告详情页显示，不进精选
-      if (safeUrl(e.xiaohongshuUrl)) {
-        items.push({
-          kind: e.noteKind || "note",
-          href: "episodes.html?id=" + encodeURIComponent(e.id),
-          no: epNo(e),
-          title: e.title,
-          note: e.xiaohongshuNoteTitle,
-          url: e.xiaohongshuUrl,
-          noteType: e.xiaohongshuType,
-          ep: e.episodeNumber == null ? 0 : e.episodeNumber
-        });
+      if (e.preview) {
+        if (e.xiaohongshuUrl) seen.add(safeUrl(e.xiaohongshuUrl));
+        return;
       }
+      add({
+        kind: e.noteKind || "note",
+        href: "episodes.html?id=" + encodeURIComponent(e.id),
+        no: epNo(e),
+        title: e.title,
+        note: e.xiaohongshuNoteTitle,
+        url: e.xiaohongshuUrl,
+        noteType: e.xiaohongshuType,
+        ep: e.episodeNumber || 0
+      });
     });
     (window.SERIES_NOTES || []).forEach(function (s) {
-      if (safeUrl(s.url)) {
-        items.push({ kind: s.kind || "list", href: "", no: s.scope || "全系列", title: s.title, orig: "", note: "", url: s.url, noteType: s.xiaohongshuType });
-      }
+      add({ kind: s.kind || "list", href: "", no: s.scope || "全系列", title: s.title, url: s.url, noteType: s.xiaohongshuType });
+    });
+    BOOKS.concat(MOVIES).forEach(function (work) {
+      if (!work.xiaohongshuUrl || work.preview) return;
+      add({
+        kind: work.noteKind || "note",
+        href: (isMovie(work) ? "movie" : "book") + ".html?id=" + encodeURIComponent(work.id),
+        no: episodeIdsText(work), title: work.title, note: work.xiaohongshuNoteTitle,
+        url: work.xiaohongshuUrl, noteType: work.xiaohongshuType
+      });
     });
 
     var fixed = items.filter(function (it) { return it.kind === "list" || it.kind === "shelf"; });
@@ -692,8 +707,14 @@
       if (d) return d;
       return (b.ep || 0) - (a.ep || 0);   // 取不到笔记时间时，按期数从新到旧
     });
-    items = fixed.concat(notes.slice(0, Math.max(0, SPOTLIGHT_MAX - fixed.length)));
+    return fixed.concat(notes);
+  }
 
+  function renderSpotlight(items) {
+    var host = document.getElementById("spotGrid");
+    var toggle = document.getElementById("notesToggle");
+    if (!host) return;
+    host.textContent = "";
     if (!items.length) {
       host.appendChild(el("div", { cls: "empty" }, [
         el("div", { cls: "big", text: "暂无可跳转的笔记" }),
@@ -720,6 +741,20 @@
       ]);
       host.appendChild(card);
     });
+
+    if (!toggle || items.length <= SPOTLIGHT_MAX) return;
+    function expand(open) {
+      for (var i = SPOTLIGHT_MAX; i < host.children.length; i++) {
+        host.children[i].hidden = !open;
+      }
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "收起 · 只看精选" : "全部 " + items.length + " 篇 →";
+    }
+    toggle.hidden = false;
+    toggle.addEventListener("click", function () { expand(toggle.getAttribute("aria-expanded") !== "true"); });
+    var link = document.querySelector('#heroStats a[href="#spotlight"]');
+    if (link) link.addEventListener("click", function () { expand(true); });
+    expand(false);
   }
 
   function initFilters() {
@@ -918,55 +953,6 @@
     list.forEach(function (m) { host.appendChild(movieCard(m)); });
   }
 
-  // 收集所有已整理 / 已发布的带读笔记
-  function collectNotes() {
-    var notes = [];
-    EPISODES.forEach(function (e) {
-      if (e.preview) return;   // 预告笔记不计入精选统计
-      if (e.xiaohongshuNoteTitle || e.xiaohongshuUrl) {
-        var subjects = (e.bookIds || []).map(function (id) { var b = byId(BOOKS, id); return b ? b.title : ""; })
-          .concat((e.movieIds || []).map(function (id) { var m = byId(MOVIES, id); return m ? m.title : ""; }))
-          .filter(Boolean);
-        notes.push({
-          title: e.xiaohongshuNoteTitle || ("第 " + e.episodeNumber + " 期笔记"),
-          epLabel: epShort(e), epId: e.id, subjects: subjects, url: e.xiaohongshuUrl
-        });
-      }
-    });
-    // 作品级：若这篇笔记已由「期数级」条目展示过，就不重复出现。
-    // 预告虽不进精选，但它已持有该链接，对应书籍不应再补位出现。
-    var seenUrl = {};
-    EPISODES.forEach(function (e) { if (e.xiaohongshuUrl) seenUrl[e.xiaohongshuUrl] = true; });
-    BOOKS.concat(MOVIES).forEach(function (x) {
-      if ((x.xiaohongshuNoteTitle || x.xiaohongshuUrl) && !seenUrl[x.xiaohongshuUrl]) {
-        notes.push({
-          title: x.xiaohongshuNoteTitle || (x.title + " 笔记"),
-          epLabel: episodeIdsText(x), epId: (x.episodeIds || [])[0] || "",
-          subjects: [x.title], url: x.xiaohongshuUrl
-        });
-      }
-    });
-    (window.SERIES_NOTES || []).forEach(function (s) {
-      if (s.title || s.url) {
-        notes.push({
-          title: s.title || "小红书笔记",
-          epLabel: s.scope || "全系列",
-          epId: "",
-          subjects: [],
-          note: true,
-          url: s.url
-        });
-      }
-    });
-    var seen = {}, out = [];
-    notes.forEach(function (n) {
-      var key = n.title + "|" + n.epLabel;
-      if (seen[key]) return;
-      seen[key] = true; out.push(n);
-    });
-    return out;
-  }
-
   /* ---------------- 搜索（全书名 / 作者 / 片名 / 导演 / 期数） ---------------- */
 
   function initSearch() {
@@ -985,21 +971,25 @@
       if (!q) { panel.hidden = true; panel.textContent = ""; if (clearBtn) clearBtn.hidden = true; return; }
       if (clearBtn) clearBtn.hidden = false;
 
-      var books = BOOKS.filter(function (b) {
+      // 整个输入是期号时只做精确匹配，避免年份、简介里的数字抢先命中。
+      var number = /^(?:第|ep\.?)?\s*(\d+)\s*期?$/.exec(q.normalize("NFKC"));
+      var books = number ? [] : BOOKS.filter(function (b) {
         var alt = (b.editions || []).map(function (e) { return e.translator; }).join(" ");
         return norm([b.title, b.originalTitle, b.author, b.note, (b.tags || []).join(" "), alt].join(" ")).indexOf(q) !== -1;
       });
-      var movies = MOVIES.filter(function (m) {
+      var movies = number ? [] : MOVIES.filter(function (m) {
         return norm([m.title, m.originalTitle, m.director, m.year, m.note].join(" ")).indexOf(q) !== -1;
       });
       var eps = EPISODES.filter(function (e) {
+        if (number) return e.episodeNumber != null && e.episodeNumber === Number(number[1]);
         var hay = [(e.episodeNumber != null ? ("第 " + e.episodeNumber + " 期 " + e.episodeNumber) : ""), e.title, e.englishTitle, e.summary, e.note].join(" ");
         return norm(hay).indexOf(q) !== -1;
       });
 
       panel.textContent = "";
       if (!books.length && !movies.length && !eps.length) {
-        panel.appendChild(el("div", { cls: "sr-empty", text: "没有找到与「" + input.value.trim() + "」相关的书籍、电影或期数。" }));
+        var message = number ? "暂未收录第 " + number[1] + " 期。" : "没有找到与「" + input.value.trim() + "」相关的书籍、电影或期数。";
+        panel.appendChild(el("div", { cls: "sr-empty", text: message }));
       } else {
         if (books.length) {
           panel.appendChild(el("div", { cls: "sr-group-title", text: "书籍（" + books.length + "）" }));
@@ -1041,6 +1031,7 @@
 
     input.addEventListener("input", run);
     input.addEventListener("keydown", function (ev) {
+      if (ev.isComposing) return;
       if (ev.key === "Enter") {
         ev.preventDefault();
         var first = panel.querySelector(".sr-item");
@@ -1055,7 +1046,7 @@
       else run();
     });
     document.addEventListener("click", function (ev) {
-      if (!panel.hidden && !panel.contains(ev.target) && ev.target !== input) panel.hidden = true;
+      if (!panel.hidden && !panel.contains(ev.target) && ev.target !== input && ev.target !== goBtn) panel.hidden = true;
     });
   }
 
@@ -1193,7 +1184,7 @@
     /* 微信读书搜索入口：只有本期只讲一本书时才放（番外多本书不放），
        搜索词沿用书籍页的规则（系列名 / 书名 + 作者）。 */
     var epWrBtn = (ep.bookIds || []).length === 1
-      ? externalBtn("微信读书搜本书 ↗", wereadSearchUrl(byId(BOOKS, ep.bookIds[0])), "ghost small")
+      ? wereadButton(byId(BOOKS, ep.bookIds[0]))
       : null;
     var epActions = [];
     if (officialBtn) epActions.push(officialBtn);
@@ -1231,7 +1222,7 @@
       return el("li", { cls: "src-row src-row--xhs" }, [
         el("span", { cls: "src-plat src-plat--xhs", text: "小红书" }),
         el("div", { cls: "src-main" }, [
-          el("div", { cls: "src-title", text: "带读笔记" }),
+          el("div", { cls: "src-title", text: ep.kind === "extra" ? "番外合集" : "带读笔记" }),
           el("div", { cls: "src-sub", text: ep.xiaohongshuNoteTitle || "Lily带你读好书 · 本期归纳" })
         ]),
         act,
@@ -1271,7 +1262,7 @@
 
     if (srcRows.length) {
       root.appendChild(el("section", { cls: "panel" }, [
-        el("h2", { text: isMovieEp ? "中字回放" : "中字回放与带读笔记" }),
+        el("h2", { text: isMovieEp ? "中字回放" : (ep.kind === "extra" ? "中字回放与番外合集" : "中字回放与带读笔记") }),
         el("ul", { cls: "src-list" }, srcRows)
       ]));
     }
@@ -1335,6 +1326,9 @@
 
     /* 带读笔记（小红书）+ 微信读书搜索入口：放在详情页头部，与作品信息并列，打开就能看到。 */
     var topActions = [];
+    var eps = (book.episodeIds || []).map(function (id) { return byId(EPISODES, id); }).filter(Boolean);
+    var extra = eps.find(function (ep) { return ep.kind === "extra" && !ep.preview; });
+    var inCollection = extra && book.xiaohongshuUrl && extra.xiaohongshuUrl === book.xiaohongshuUrl;
     var xhsNodes = xhsLinkNodes(book.xiaohongshuUrl, book.xiaohongshuType);
     if (xhsNodes.length) xhsNodes.forEach(function (n) { topActions.push(n); });
     else if (book.xiaohongshuNoteTitle) topActions.push(el("span", { cls: "badge draft", text: "已整理 · 链接待补" }));
@@ -1342,7 +1336,7 @@
 
     /* 微信读书搜索帮助：跳到微信读书的搜索界面，读者自行挑选与译本对应的版本。
        不绑定具体译本，也不用维护 wereadUrl 数据；书名未核实时搜索页同样能给出线索。 */
-    var wrTop = externalBtn("微信读书搜本书 ↗", wereadSearchUrl(book), "ghost small");
+    var wrTop = wereadButton(book);
     if (wrTop) topActions.push(wrTop);
 
     var xhsQr = xhsQrBlock(book.xiaohongshuUrl);
@@ -1356,6 +1350,10 @@
         book.originalTitle ? el("div", { cls: "orig", text: book.originalTitle }) : null,
         el("div", { cls: "meta-row" }, [el("span", { cls: "badge", text: "书籍" })]),
         el("div", { cls: "byline" }, [el("span", { text: "作者 " }), el("b", { text: book.author || "待补" })]),
+        extra ? el("a", {
+          cls: "extra-source", href: "episodes.html?id=" + encodeURIComponent(extra.id),
+          text: "收录于" + epLabel(extra) + (inCollection ? "（小红书合集）" : "")
+        }) : null,
         el("div", { cls: "actions", attrs: { style: "margin-top:14px" } }, topActions),
         book.summary ? el("p", { cls: "summary", text: book.summary }) : el("p", { cls: "missing", text: "简介待补。" }),
         book.note ? el("p", { cls: "note-line", text: "注：" + book.note }) : null,
@@ -1364,7 +1362,6 @@
       ])
     ]));
 
-    var eps = (book.episodeIds || []).map(function (x) { return byId(EPISODES, x); }).filter(Boolean);
     var epPanel = el("section", { cls: "panel" }, [el("h2", { text: "关联的 LLTP 期数" })]);
     if (eps.length) {
       var chips = el("div", { cls: "chip-list" });
@@ -1395,20 +1392,27 @@
       ]));
     }
 
-    /* 中文译本：主版本 + 其他译本，只列出来 */
+    // 同一豆瓣条目只显示一次，保留主版本的位置，用其他记录补齐缺失字段。
     var ce = book.chineseEdition || {};
     var edRows = [];
-    var seenUrl = {};
+    var byUrl = new Map();
+    function addEdition(edition, url) {
+      var row = url && byUrl.get(url);
+      if (!row) {
+        row = { url: url };
+        edRows.push(row);
+        if (url) byUrl.set(url, row);
+      }
+      row.publisher = row.publisher || edition.publisher;
+      row.translator = row.translator || edition.translator;
+      row.year = row.year || edition.year;
+      row.note = row.note || edition.editionNote;
+    }
     if (ce.publisher || ce.translator || ce.editionNote) {
-      var pu = safeUrl(ce.sourceUrl) || safeUrl(book.doubanUrl);
-      if (pu) seenUrl[pu] = true;
-      edRows.push({ bits: [ce.publisher, ce.translator].filter(Boolean).join(" · ") || ce.editionNote || "", url: pu });
+      addEdition(ce, safeUrl(ce.sourceUrl) || safeUrl(book.doubanUrl));
     }
     (book.editions || []).forEach(function (e) {
-      var u = safeUrl(e.doubanUrl);
-      if (u && seenUrl[u]) return;
-      if (u) seenUrl[u] = true;
-      edRows.push({ bits: [e.publisher, e.translator, e.year ? String(e.year) : ""].filter(Boolean).join(" · "), url: u });
+      addEdition(e, safeUrl(e.doubanUrl));
     });
     var hasEditionLink = edRows.some(function (r) { return r.url; });
 
@@ -1424,7 +1428,7 @@
     if (edRows.length) {
       panel.appendChild(el("ul", { cls: "plain-list" }, edRows.map(function (r) {
         return el("li", {}, [
-          el("span", { cls: "pl-t", text: r.bits || "版本待补" }),
+          el("span", { cls: "pl-t", text: [r.publisher, r.translator, r.year].filter(Boolean).join(" · ") || r.note || "版本待补" }),
           r.url ? el("a", { cls: "pl-l", href: r.url, text: "豆瓣 ↗", attrs: { target: "_blank", rel: "noopener noreferrer" } }) : null
         ]);
       })));
