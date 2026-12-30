@@ -130,8 +130,9 @@
     "book-019": "爱玛 简·奥斯汀",
     "book-031": "波西·杰克逊"
   };
-  function wereadButton(book) {
+  function wereadButton(book, searchOnly) {
     if (!book) return null;
+    if (book.wereadUrl && !searchOnly) return externalBtn("微信读书直达 ↗", book.wereadUrl, "ghost small");
     var english = book.id === "book-032";
     var kw = english ? book.originalTitle : (WEREAD_SEARCH_KEYS[book.id] || book.title);
     if (!kw) return null;
@@ -381,7 +382,8 @@
         })),
         /* 期数详情页里不需要再强调「属于哪一期」 */
         opts.hideEpisodes ? null : el("div", { cls: "b-foot" }, [
-          el("span", { cls: "b-eps", text: episodeIdsText(book) })
+          el("span", { cls: "b-eps", text: episodeIdsText(book) }),
+          book.wereadUrl ? el("span", { cls: "wr-mark", text: "微信读书直达" }) : null
         ])
       ])
     ]);
@@ -631,7 +633,7 @@
       col.appendChild(el("a", { cls: "collage-card route-card", href: "network.html" }, [
         el("span", { cls: "cc-no", text: "阅读路线" }),
         el("div", { cls: "cc-t", text: "从哪本开始？" }),
-        el("div", { cls: "cc-m", text: "按难度选书 →" })
+        el("div", { cls: "cc-m", text: "按兴趣选书 →" })
       ]));
     }
 
@@ -767,6 +769,8 @@
     var countNote = document.getElementById("bookCount");
     var fEp = document.getElementById("filterEpisode");
     var fTag = document.getElementById("filterTag");
+    var fWr = document.getElementById("filterWeread");
+    var wrCount = document.getElementById("wrCount");
     var fCn = document.getElementById("filterChinese");
     var reset = document.getElementById("filterReset");
     if (!grid) return;
@@ -826,6 +830,9 @@
         if (fCn.value) out = out.filter(function (b) { return editionStatus(b) === selected; });
       }
 
+      var direct = out.filter(function (book) { return !!book.wereadUrl; });
+      if (wrCount) wrCount.textContent = "（" + direct.length + "）";
+      if (fWr && fWr.checked) out = direct;
       grid.textContent = "";
       if (!out.length) {
         grid.appendChild(el("div", { cls: "empty", attrs: { style: "grid-column:1/-1" } }, [
@@ -842,12 +849,13 @@
       }
     }
 
-    [fEp, fTag, fCn].forEach(function (elm) { if (elm) elm.addEventListener("change", apply); });
+    [fEp, fTag, fCn, fWr].forEach(function (elm) { if (elm) elm.addEventListener("change", apply); });
     if (reset) {
       reset.addEventListener("click", function () {
         if (fEp) fEp.value = "";
         if (fTag) fTag.value = "";
         if (fCn) fCn.value = "";
+        if (fWr) fWr.checked = false;
         apply();
       });
     }
@@ -938,6 +946,7 @@
     if (!host) return;
     var list = books || BOOKS;
     host.textContent = "";
+    if (!list.length) host.appendChild(el("p", { cls: "empty", text: "没有符合条件的书籍，试试清除筛选。" }));
     BOOK_GROUPS.forEach(function (g) {
       var items = list.filter(function (b) { return groupOfBook(b) === g.name; });
       if (!items.length) return;
@@ -1198,8 +1207,7 @@
     /* 官方节目来源：只有填了有效链接时才出现，绝不凭猜测补 */
     var officialBtn = externalBtn("官方节目 ↗", ep.officialUrl, "ghost small");
 
-    /* 微信读书搜索入口：只有本期只讲一本书时才放（番外多本书不放），
-       搜索词沿用书籍页的规则（系列名 / 书名 + 作者）。 */
+    // 单本节目优先直达，未核实的书保留搜索。
     var epWrBtn = (ep.bookIds || []).length === 1
       ? wereadButton(byId(BOOKS, ep.bookIds[0]))
       : null;
@@ -1353,10 +1361,14 @@
     else if (book.xiaohongshuNoteTitle) topActions.push(el("span", { cls: "badge draft", text: "已整理 · 链接待补" }));
     else topActions.push(el("span", { cls: "missing", text: "暂未发布" }));
 
-    /* 微信读书搜索帮助：跳到微信读书的搜索界面，读者自行挑选与译本对应的版本。
-       不绑定具体译本，也不用维护 wereadUrl 数据；书名未核实时搜索页同样能给出线索。 */
+    // 直达一个已核对的版本，保留搜索以便换译本。
     var wrTop = wereadButton(book);
     if (wrTop) topActions.push(wrTop);
+    if (book.wereadUrl) {
+      var other = wereadButton(book, true);
+      other.textContent = "搜其他版本 ↗";
+      topActions.push(other);
+    }
 
     var xhsQr = xhsQrBlock(book.xiaohongshuUrl);
     if (xhsQr) topActions.push(xhsQr);
@@ -1374,6 +1386,7 @@
           text: "收录于" + epLabel(extra) + (inCollection ? "（小红书合集）" : "")
         }) : null,
         el("div", { cls: "actions", attrs: { style: "margin-top:14px" } }, topActions),
+        book.wereadUrl ? el("p", { cls: "wr-note", text: "直达微信读书的一个版本，译本和全文权限以平台为准。" }) : null,
         book.summary ? el("p", { cls: "summary", text: book.summary }) : el("p", { cls: "missing", text: "简介待补。" }),
         book.note ? el("p", { cls: "note-line", text: "注：" + book.note }) : null,
         el("div", { cls: "chip-list", attrs: { style: "margin-top:14px" } },

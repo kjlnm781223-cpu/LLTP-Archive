@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>阅读路线 · LLTP Archive</title>
-<meta name="description" content="按类型把 Lily 提到过的书从好读排到难读：奇幻、推理、科幻、经典与非虚构五条线。" />
+<meta name="description" content="沿着六条阅读路线逛 Lily 的书单，按兴趣选第一本，或从读过的书接着读。" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="LLTP ARCHIVE" />
 <meta property="og:title" content="阅读路线 · LLTP ARCHIVE" />
-<meta property="og:description" content="按类型把 Lily 提到过的书从好读排到难读：奇幻、推理、科幻、经典与非虚构五条线。" />
+<meta property="og:description" content="沿着六条阅读路线逛 Lily 的书单，按兴趣选第一本，或从读过的书接着读。" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="canonical" href="https://lltp-archive.cn/network.html" />
 <meta property="og:url" content="https://lltp-archive.cn/network.html" />
@@ -40,19 +40,17 @@
     <a href="index.html">首页</a><span> / 阅读路线</span>
   </nav>
 
-  <div class="section-head">
-    <div>
-      <h1>阅读路线</h1>
-      <div class="sub">按类型分成几条线，每条线从好读的排到难读的。</div>
-    </div>
-    <a class="link" href="index.html#books">去看书籍 →</a>
+  <div class="guide-head">
+    <h1>阅读路线</h1>
+    <a class="link" href="index.html#books">全部书籍 →</a>
   </div>
-
-  <div id="netRoot"></div>
-
-  <p class="net-note">
-    难度按篇幅、语言门槛与叙事结构三档划分，是站内编辑判断，仅供参考。点任意书名进入书籍页。
-  </p>
+  <p>按兴趣出发，或从读过的书接着选。</p>
+  <div id="guideChoices" role="group" aria-label="选择阅读路线"></div>
+  <label class="guide-pick">读过哪本？
+    <select id="guideBook"><option value="">选一本，看看接下来读什么</option></select>
+  </label>
+  <div id="netRoot" aria-live="polite"></div>
+  <p class="guide-note">顺序为本站选读建议，可以跳读。微信读书直达其中一个版本，全文权限以平台为准。</p>
 </main>
 
 <footer class="site-foot">

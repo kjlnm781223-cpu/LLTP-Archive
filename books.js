@@ -23,6 +23,7 @@
 window.BOOKS = [
   {
     id: "book-001",
+    wereadUrl: "https://weread.qq.com/web/reader/990326005cba1c990cdb9fa",
     title: "哈利·波特与魔法石",
     originalTitle: "Harry Potter and the Philosopher's Stone",
     author: "J.K. 罗琳",
@@ -52,6 +53,7 @@ window.BOOKS = [
   },
   {
     id: "book-002",
+    wereadUrl: "https://weread.qq.com/web/reader/f8332f9072a433dbf83e1bb",
     title: "周四推理俱乐部",
     originalTitle: "The Thursday Murder Club",
     author: "理查德·奥斯曼",
@@ -110,6 +112,7 @@ window.BOOKS = [
   },
   {
     id: "book-005",
+    wereadUrl: "https://weread.qq.com/web/reader/45732970813ab6ff5g017766",
     title: "偷书贼",
     originalTitle: "The Book Thief",
     author: "马克斯·苏萨克",
@@ -169,6 +172,7 @@ window.BOOKS = [
   },
   {
     id: "book-007",
+    wereadUrl: "https://weread.qq.com/web/reader/8f632b60813ab7e12g0197e3",
     title: "周四推理俱乐部：活了两次的男人",
     originalTitle: "The Man Who Died Twice",
     author: "理查德·奥斯曼",
@@ -196,6 +200,7 @@ window.BOOKS = [
   },
   {
     id: "book-009",
+    wereadUrl: "https://weread.qq.com/web/reader/32e324e05b882332e7b0c77",
     title: "火星救援",
     originalTitle: "The Martian",
     author: "安迪·威尔",
@@ -226,6 +231,7 @@ window.BOOKS = [
   },
   {
     id: "book-011",
+    wereadUrl: "https://weread.qq.com/web/reader/2fd32cc05c686e2fd39e264",
     title: "傲慢与偏见",
     originalTitle: "Pride and Prejudice",
     author: "简·奥斯汀",
@@ -262,6 +268,7 @@ window.BOOKS = [
   },
   {
     id: "book-012",
+    wereadUrl: "https://weread.qq.com/web/reader/32b32a80813aba4f4g016610",
     title: "了不起的盖茨比",
     originalTitle: "The Great Gatsby",
     author: "F. S. 菲茨杰拉德",
@@ -298,6 +305,7 @@ window.BOOKS = [
   },
   {
     id: "book-014",
+    wereadUrl: "https://weread.qq.com/web/reader/07c321b05b1dbc07cdb1288",
     title: "尼罗河上的惨案",
     originalTitle: "Death on the Nile",
     author: "阿加莎·克里斯蒂",
@@ -331,6 +339,7 @@ window.BOOKS = [
   },
   {
     id: "book-016",
+    wereadUrl: "https://weread.qq.com/web/reader/d0232640813abb945g0171f8",
     title: "呼啸山庄",
     originalTitle: "Wuthering Heights",
     author: "艾米莉·勃朗特",
@@ -398,6 +407,7 @@ window.BOOKS = [
   },
   {
     id: "book-019",
+    wereadUrl: "https://weread.qq.com/web/reader/99032ac0813ab880fg0154da",
     title: "爱玛",
     originalTitle: "Emma",
     author: "简·奥斯汀",
@@ -433,6 +443,7 @@ window.BOOKS = [
   },
   {
     id: "book-021",
+    wereadUrl: "https://weread.qq.com/web/reader/34f32ca059589b34f95aea9",
     title: "血字的研究",
     originalTitle: "A Study in Scarlet",
     author: "阿瑟·柯南·道尔",
@@ -528,6 +539,7 @@ window.BOOKS = [
   },
   {
     id: "book-031",
+    wereadUrl: "https://weread.qq.com/web/reader/18932890813ab7476g018622",
     title: "波西·杰克逊系列",
     originalTitle: "Percy Jackson",
     author: "雷克·莱尔顿",
@@ -615,6 +627,7 @@ window.BOOKS = [
   },
   {
     id: "book-034",
+    wereadUrl: "https://weread.qq.com/web/reader/1f632640813ab93f9g016309",
     title: "我妈走后，我终于成了一个正常人",
     originalTitle: "I'm Glad My Mom Died",
     author: "珍妮特·麦柯迪",
@@ -642,6 +655,7 @@ window.BOOKS = [
   },
   {
     id: "book-037",
+    wereadUrl: "https://weread.qq.com/web/reader/8c932600813abb462g019ea3",
     title: "弗兰肯斯坦",
     aliases: ["科学怪人"],
     originalTitle: "Frankenstein",
