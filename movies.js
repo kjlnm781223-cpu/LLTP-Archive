@@ -274,7 +274,7 @@ window.MOVIES = [
     cover: "",
     doubanUrl: "https://movie.douban.com/subject/1792922/",
     episodeIds: ["episode-010"],
-    summary: "讲述三姐妹组合在乐坛的起落。",
+    summary: "底特律的三位年轻歌手从登台伴唱走向聚光灯下，主唱的更替也让组合内部出现裂痕。",
     note: "豆瓣条目为《梦女孩》，又名《追梦女郎》。",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },

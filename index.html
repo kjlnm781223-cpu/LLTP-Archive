@@ -49,7 +49,7 @@
           </p>
 
           <div class="search-box" role="search">
-            <label for="searchInput" style="position:absolute;left:-9999px">搜索书名、作者、电影或期数</label>
+            <label for="searchInput" style="position:absolute;left:-9999px">搜索书名、作者、译者、出版社、电影或期数</label>
             <input id="searchInput" type="search" placeholder="搜索书名 / 作者 / 电影 / 期数" autocomplete="off" />
             <span class="ico" aria-hidden="true"></span>
             <div class="search-actions">
@@ -58,7 +58,7 @@
             </div>
             <div class="search-results" id="searchResults" hidden></div>
           </div>
-          <p class="search-hint">输入即搜索 · 纯数字只查对应期数</p>
+          <p class="search-hint">可搜译者、出版社 · 纯数字只查期数</p>
         </div>
 
         <aside class="hero-collage" id="heroCollage" aria-label="档案摘录"></aside>
@@ -189,9 +189,6 @@
           <label for="filterChinese">简体中文版</label>
           <select id="filterChinese">
             <option value="">不限</option>
-            <option value="yes">有简体中文版</option>
-            <option value="no">无简体中文版</option>
-            <option value="unknown">待确认</option>
           </select>
         </div>
         <button class="reset" id="filterReset" type="button">清除筛选</button>

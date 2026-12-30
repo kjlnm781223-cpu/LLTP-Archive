@@ -563,9 +563,6 @@
   /* ---------------- 档案编号 ---------------- */
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function pad3(n) { return n < 10 ? "00" + n : n < 100 ? "0" + n : String(n); }
-
-  function bookNo(b) { return "书 " + pad3(parseInt(String(b.id).replace(/\D/g, ""), 10)); }
   function movieNo(m) { return "影 " + pad(parseInt(String(m.id).replace(/\D/g, ""), 10)); }
   function epNo(e) {
     if (e.episodeNumber != null) return "第 " + e.episodeNumber + " 期";
@@ -802,23 +799,32 @@
       });
     }
 
+    function editionStatus(book) {
+      var has = book.chineseEdition && book.chineseEdition.hasSimplifiedChinese;
+      return has === true ? "yes" : has === false ? "no" : "unknown";
+    }
+
     function apply() {
       var epSel = fEp ? fEp.value : "";
       var tagSel = fTag ? fTag.value : "";
-      var cnSel = fCn ? fCn.value : "";
-
       var out = archiveBooks.filter(function (b) {
-        if (epSel && (b.episodeIds || []).indexOf(epSel) === -1) return false;
-        if (tagSel && (b.tags || []).indexOf(tagSel) === -1) return false;
-        if (cnSel) {
-          var raw = b.chineseEdition ? b.chineseEdition.hasSimplifiedChinese : null;
-          var has = typeof raw === "boolean" ? raw : null;   // true / false / null（待确认）
-          if (cnSel === "yes" && has !== true) return false;
-          if (cnSel === "no" && has !== false) return false;
-          if (cnSel === "unknown" && has !== null) return false;
-        }
-        return true;
+        return (!epSel || (b.episodeIds || []).indexOf(epSel) !== -1) &&
+          (!tagSel || (b.tags || []).indexOf(tagSel) !== -1);
       });
+
+      // 版本选项随期数和主题联动。原选择失效时回到“不限”。
+      if (fCn) {
+        var selected = fCn.value;
+        var counts = { yes: 0, no: 0, unknown: 0 };
+        out.forEach(function (book) { counts[editionStatus(book)]++; });
+        var labels = { yes: "有简体中文版", no: "无简体中文版", unknown: "待确认" };
+        fCn.options.length = 1;
+        Object.keys(labels).forEach(function (key) {
+          if (counts[key]) fCn.add(new Option(labels[key] + "（" + counts[key] + "）", key));
+        });
+        fCn.value = counts[selected] ? selected : "";
+        if (fCn.value) out = out.filter(function (b) { return editionStatus(b) === selected; });
+      }
 
       grid.textContent = "";
       if (!out.length) {
@@ -970,27 +976,29 @@
     if (!input || !panel) return;
 
     function norm(s) {
-      return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return String(s || "").normalize("NFKC").toLowerCase().replace(/[\s\p{P}·]+/gu, "");
     }
 
     function run() {
       var q = norm(input.value);
-      if (!q) { panel.hidden = true; panel.textContent = ""; if (clearBtn) clearBtn.hidden = true; return; }
-      if (clearBtn) clearBtn.hidden = false;
+      if (clearBtn) clearBtn.hidden = !input.value;
+      if (!q) { panel.hidden = true; panel.textContent = ""; return; }
 
-      // 整个输入是期号时只做精确匹配，避免年份、简介里的数字抢先命中。
-      var number = /^(?:第|ep\.?)?\s*(\d+)\s*期?$/.exec(q.normalize("NFKC"));
+      // 纯数字和期号只查正片，不匹配年份或档案编号。
+      var number = /^(?:第|ep)?(\d+)期?$/.exec(q);
+      function matches(field) { return norm(field).indexOf(q) !== -1; }
       var books = number ? [] : BOOKS.filter(function (b) {
-        var alt = (b.editions || []).map(function (e) { return e.translator; }).join(" ");
-        return norm([b.title, b.originalTitle, b.author, b.note, (b.tags || []).join(" "), alt].join(" ")).indexOf(q) !== -1;
+        var fields = [b.title, b.originalTitle, b.author, b.note].concat(b.tags || [], b.aliases || []);
+        return fields.some(matches) || [b.chineseEdition].concat(b.editions || []).some(function (ed) {
+          return ed && (matches(ed.publisher) || matches(ed.translator));
+        });
       });
       var movies = number ? [] : MOVIES.filter(function (m) {
-        return norm([m.title, m.originalTitle, m.director, m.year, m.note].join(" ")).indexOf(q) !== -1;
+        return [m.title, m.originalTitle, m.director, m.note].some(matches);
       });
       var eps = EPISODES.filter(function (e) {
         if (number) return e.episodeNumber != null && e.episodeNumber === Number(number[1]);
-        var hay = [(e.episodeNumber != null ? ("第 " + e.episodeNumber + " 期 " + e.episodeNumber) : ""), e.title, e.englishTitle, e.summary, e.note].join(" ");
-        return norm(hay).indexOf(q) !== -1;
+        return [epLabel(e), e.englishTitle, e.summary, e.note].some(matches);
       });
 
       panel.textContent = "";
@@ -1000,7 +1008,7 @@
       } else {
         if (books.length) {
           panel.appendChild(el("div", { cls: "sr-group-title", text: "书籍（" + books.length + "）" }));
-          books.slice(0, 6).forEach(function (b) {
+          books.forEach(function (b) {
             panel.appendChild(el("a", { cls: "sr-item", href: "book.html?id=" + encodeURIComponent(b.id) }, [
               coverEl(b, { extra: "sr-thumb" }),
               el("div", { cls: "sr-main" }, [
@@ -1012,7 +1020,7 @@
         }
         if (movies.length) {
           panel.appendChild(el("div", { cls: "sr-group-title", text: "电影（" + movies.length + "）" }));
-          movies.slice(0, 6).forEach(function (m) {
+          movies.forEach(function (m) {
             panel.appendChild(el("a", { cls: "sr-item", href: "movie.html?id=" + encodeURIComponent(m.id) }, [
               el("div", { cls: "sr-main" }, [
                 el("div", { cls: "sr-title", text: m.title }),
@@ -1023,7 +1031,7 @@
         }
         if (eps.length) {
           panel.appendChild(el("div", { cls: "sr-group-title", text: "期数（" + eps.length + "）" }));
-          eps.slice(0, 6).forEach(function (e) {
+          eps.forEach(function (e) {
             panel.appendChild(el("a", { cls: "sr-item", href: "episodes.html?id=" + encodeURIComponent(e.id) }, [
               el("div", { cls: "sr-main" }, [
                 el("div", { cls: "sr-title", text: epLabel(e) }),
@@ -1033,7 +1041,14 @@
           });
         }
       }
+      panel.scrollTop = 0;
       panel.hidden = false;
+    }
+
+    function submitSearch() {
+      run();
+      var hits = panel.querySelectorAll(".sr-item");
+      if (hits.length === 1) window.location.href = hits[0].getAttribute("href");
     }
 
     input.addEventListener("input", run);
@@ -1041,17 +1056,12 @@
       if (ev.isComposing) return;
       if (ev.key === "Enter") {
         ev.preventDefault();
-        var first = panel.querySelector(".sr-item");
-        if (first) window.location.href = first.getAttribute("href");
+        submitSearch();
       }
       if (ev.key === "Escape") { input.value = ""; run(); }
     });
     if (clearBtn) clearBtn.addEventListener("click", function () { input.value = ""; run(); input.focus(); });
-    if (goBtn) goBtn.addEventListener("click", function () {
-      var first = panel.querySelector(".sr-item");
-      if (first && !panel.hidden) window.location.href = first.getAttribute("href");
-      else run();
-    });
+    if (goBtn) goBtn.addEventListener("click", submitSearch);
     document.addEventListener("click", function (ev) {
       if (!panel.hidden && !panel.contains(ev.target) && ev.target !== input && ev.target !== goBtn) panel.hidden = true;
     });
@@ -1335,6 +1345,8 @@
     var topActions = [];
     var eps = (book.episodeIds || []).map(function (id) { return byId(EPISODES, id); }).filter(Boolean);
     var extra = eps.find(function (ep) { return ep.kind === "extra" && !ep.preview; });
+    var firstNo = firstEpisodeNumber(book);
+    var stamp = firstNo ? "第 " + firstNo + " 期 · 读书" : epShort(extra) || "书籍";
     var inCollection = extra && book.xiaohongshuUrl && extra.xiaohongshuUrl === book.xiaohongshuUrl;
     var xhsNodes = xhsLinkNodes(book.xiaohongshuUrl, book.xiaohongshuType);
     if (xhsNodes.length) xhsNodes.forEach(function (n) { topActions.push(n); });
@@ -1352,7 +1364,7 @@
     root.appendChild(el("div", { cls: "detail-head" }, [
       coverEl(book, { big: true }),
       el("div", { cls: "detail-info" }, [
-        el("span", { cls: "archive-no archive-no--stamp", text: bookNo(book) }),
+        el("span", { cls: "archive-no archive-no--stamp", text: stamp }),
         el("h1", { text: book.title }),
         book.originalTitle ? el("div", { cls: "orig", text: book.originalTitle }) : null,
         el("div", { cls: "meta-row" }, [el("span", { cls: "badge", text: "书籍" })]),

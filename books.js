@@ -31,7 +31,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "人民文学出版社", translator: "", editionNote: "人民文学出版社 2000 年简体版（豆瓣评价最多）", sourceUrl: "" },
     episodeIds: ["episode-001"],
     tags: ["奇幻", "成长", "系列"],
-    summary: "在姨父家碗柜里住了十一年的哈利，收到一封来自霍格沃茨的信。原来自己是个巫师，还是魔法世界里那个从诅咒里活下来的男孩。",
+    summary: "哈利住在姨妈姨父家楼梯下的储物间里。十一岁生日那天，他终于知道霍格沃茨为什么一直给他写信——原来他是个巫师。",
     verificationStatus: "confirmed",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },
@@ -60,7 +60,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "接力出版社", translator: "", editionNote: "简体中文版名为《周四推理俱乐部》", sourceUrl: "" },
     episodeIds: ["episode-004"],
     tags: ["推理", "系列"],
-    summary: "四个养老社区的老人家，把每周四的茶话会变成了破案会。本以为是打发时间的游戏，直到小区里真的挖出一桩陈年命案。",
+    summary: "养老社区里的四位老友每周四聚在一起，翻看无人侦破的旧案。直到一名当地开发商遇害，他们第一次有机会调查一桩刚刚发生的命案。",
     verificationStatus: "confirmed",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },
@@ -89,7 +89,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "新蕾出版社", translator: "", editionNote: "简体中文版名为《当怪物来敲门》", sourceUrl: "" },
     episodeIds: ["episode-006"],
     tags: ["奇幻", "成长"],
-    summary: "康纳十二岁，母亲病重。每天凌晨 12:07，窗外那棵老树变成怪物来找他，讲三个故事——它真正想要的第四个故事，是康纳自己都不敢听的真相。",
+    summary: "母亲病重后，康纳总做同一个噩梦。一天夜里，窗外的紫杉树化作怪物，答应讲给他三个故事。作为交换，第四个故事要由康纳来讲。",
     verificationStatus: "confirmed",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },
@@ -177,7 +177,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "接力出版社", translator: "", editionNote: "简体中文版名为《周四推理俱乐部：活了两次的男人》", sourceUrl: "" },
     episodeIds: ["episode-011"],
     tags: ["推理", "系列"],
-    summary: "《周四推理俱乐部》系列第二部。一个人死过一次不算完，又死了第二次——四位老伙计被拖进一桩跟旧案纠缠的谋杀。",
+    summary: "《周四推理俱乐部》系列第二部。伊丽莎白的前夫突然找上门，带来一桩牵涉两千万英镑钻石的麻烦。四位老友又有案子可查了。",
     verificationStatus: "confirmed",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },
@@ -204,7 +204,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "译林出版社", translator: "陈灼", editionNote: "译林出版社 2015 年简体版", sourceUrl: "" },
     episodeIds: ["episode-014"],
     tags: ["科幻", "硬科幻", "生存"],
-    summary: "宇航员马克被当成遇难者留在了火星上。没救援，没补给，他决定在火星上种土豆——把科学用到极限，活到有人来救他为止。",
+    summary: "队友以为马克已经遇难，撤离时把他留在了火星上。手头的食物撑不到救援那天，他决定试着在火星上种土豆。",
     verificationStatus: "confirmed",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },
@@ -373,7 +373,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "四川科学技术出版社", translator: "徐百柯", editionNote: "2005 年简体版（豆瓣评价最多）", sourceUrl: "" },
     episodeIds: ["episode-024"],
     tags: ["科幻", "喜剧"],
-    summary: "地球要拆迁，他搭上外星人的飞船逃进了银河。随身带一本《银河系漫游指南》，连宇宙终极问题的答案都写着——42。",
+    summary: "亚瑟还在想办法保住自家房子，转眼间，整个地球都要被拆了。幸好朋友福特是个外星人，带他搭上了一艘飞船。",
     verificationStatus: "confirmed",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },
@@ -441,7 +441,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "新星出版社", translator: "", editionNote: "2011 年简体版（豆瓣评价最多）", sourceUrl: "" },
     episodeIds: ["episode-028"],
     tags: ["推理", "名著", "系列"],
-    summary: "福尔摩斯与华生的第一次见面：一间贝克街的合租房，和一桩写着血字的命案。",
+    summary: "福尔摩斯和华生在医院的实验室里初次见面，随后合租了贝克街的公寓。两人一起调查的第一桩命案，现场墙上留着血写的字。",
     verificationStatus: "confirmed",
     sources: [
       { label: "粉丝整理 LLTP 期数表", url: "" },
@@ -475,7 +475,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: null, publisher: "寂寞出版（繁体）", translator: "謝佳真（繁体）", editionNote: "目前仅见英文原版（2024-10）与繁体版（寂寞出版，謝佳真 译，2025-10）；简体版待确认", sourceUrl: "" },
     episodeIds: ["episode-guanshu"],
     tags: ["小说", "哥特"],
-    summary: "写作者笔下的怪物成了真，开始袭击身边的人。两个女孩躲进深林里的寄宿学校，才发现最可怕的故事，是自己写出来的那个。",
+    summary: "安德鲁写下黑暗童话，好友托马斯为故事画插图。新学期回到寄宿学校后，两人发现，画里的怪物竟然出现在校园旁的树林里。",
     verificationStatus: "confirmed",
     sources: [
       { label: "LLTP 番外·逛书架 整理图", url: "" },
@@ -567,7 +567,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: null, publisher: "臉譜（繁体台版）", translator: "徐彩嫦（繁体）", editionNote: "目前仅见英文原版与繁体台版（臉譜，徐彩嫦 译，2024-03）；简体版待确认", sourceUrl: "https://book.douban.com/subject/36722353/" },
     episodeIds: ["episode-guanshu"],
     tags: ["音乐", "小说"],
-    summary: "1970 年代，一支摇滚乐队从地下酒吧唱到万人体育场，却在最红的时候一夜散伙——没有叙述者，真相藏在几十段采访里。",
+    summary: "20 世纪 70 年代，一支摇滚乐队在巅峰时突然解散。多年后，乐手和身边的人各自讲起那段往事。同一场演出，每个人记得的却不一样。",
     verificationStatus: "confirmed",
     sources: [
       { label: "LLTP 番外·逛书架 整理图", url: "" },
@@ -643,6 +643,7 @@ window.BOOKS = [
   {
     id: "book-037",
     title: "弗兰肯斯坦",
+    aliases: ["科学怪人"],
     originalTitle: "Frankenstein",
     author: "玛丽·雪莱",
     cover: "",
@@ -650,7 +651,7 @@ window.BOOKS = [
     chineseEdition: { hasSimplifiedChinese: true, publisher: "译林出版社", translator: "孙法理", editionNote: "译林出版社 2016 年 12 月版，孙法理 译", sourceUrl: "" },
     episodeIds: ["episode-029"],
     tags: ["科幻", "名著"],
-    summary: "科学家维克多用尸块拼出一个人造生命，又因为它的模样转身逃走——被造出来的怪物没人爱、没人教，于是回头报复造它的人。",
+    summary: "维克多终于让自己创造的生命睁开了眼睛，却在那一刻吓得逃走了。被遗弃的造物辗转找到他，要求他再造一个同伴。",
     verificationStatus: "confirmed",
     sources: [
       { label: "LLTP 第 29 期 · 弗兰肯斯坦", url: "" },
