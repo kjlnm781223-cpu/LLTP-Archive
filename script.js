@@ -757,6 +757,14 @@
     expand(false);
   }
 
+  function firstEpisodeNumber(work) {
+    var nums = (work.episodeIds || []).map(function (id) {
+      var e = byId(EPISODES, id);
+      return e && e.episodeNumber != null ? e.episodeNumber : null;
+    }).filter(function (n) { return n != null; });
+    return nums.length ? Math.min.apply(null, nums) : 0;
+  }
+
   function initFilters() {
     var grid = document.getElementById("bookGrid");
     var countNote = document.getElementById("bookCount");
@@ -765,6 +773,13 @@
     var fCn = document.getElementById("filterChinese");
     var reset = document.getElementById("filterReset");
     if (!grid) return;
+
+    // 按首次正片期数排列，纯番外保留录入顺序并排在最后。
+    var archiveBooks = BOOKS.slice().sort(function (a, b) {
+      var left = firstEpisodeNumber(a) || Infinity;
+      var right = firstEpisodeNumber(b) || Infinity;
+      return left === right ? 0 : left - right;
+    });
 
     if (fEp) {
       /* 只列出确实关联了书籍的期数，避免纯观影期被选中后得到空结果 */
@@ -792,7 +807,7 @@
       var tagSel = fTag ? fTag.value : "";
       var cnSel = fCn ? fCn.value : "";
 
-      var out = BOOKS.filter(function (b) {
+      var out = archiveBooks.filter(function (b) {
         if (epSel && (b.episodeIds || []).indexOf(epSel) === -1) return false;
         if (tagSel && (b.tags || []).indexOf(tagSel) === -1) return false;
         if (cnSel) {
@@ -931,20 +946,12 @@
   }
 
   // 首页「电影索引」：轻量预览。固定排序 = 关联期数从新到旧，同期数再按片名。
-  function movieEpNumber(m) {
-    var nums = (m.episodeIds || []).map(function (id) {
-      var e = byId(EPISODES, id);
-      return e && e.episodeNumber != null ? e.episodeNumber : null;
-    }).filter(function (n) { return n != null; });
-    return nums.length ? Math.min.apply(null, nums) : 0;
-  }
-
   function renderMovieIndex() {
     var host = document.getElementById("movieIndex");
     if (!host) return;
     var limit = parseInt(host.getAttribute("data-limit") || "0", 10);
     var sorted = MOVIES.slice().sort(function (a, b) {
-      var d = movieEpNumber(b) - movieEpNumber(a);
+      var d = firstEpisodeNumber(b) - firstEpisodeNumber(a);
       if (d !== 0) return d;
       return String(a.title || "").localeCompare(String(b.title || ""), "zh-Hans-CN");
     });
