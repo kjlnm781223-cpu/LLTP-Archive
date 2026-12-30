@@ -633,7 +633,7 @@
       col.appendChild(el("a", { cls: "collage-card route-card", href: "network.html" }, [
         el("span", { cls: "cc-no", text: "阅读路线" }),
         el("div", { cls: "cc-t", text: "从哪本开始？" }),
-        el("div", { cls: "cc-m", text: "按兴趣选书 →" })
+        el("div", { cls: "cc-m", text: "按难度选书 →" })
       ]));
     }
 

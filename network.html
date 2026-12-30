@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>阅读路线 · LLTP Archive</title>
-<meta name="description" content="沿着六条阅读路线逛 Lily 的书单，按兴趣选第一本，或从读过的书接着读。" />
+<meta name="description" content="按阅读难度和六个主题挑选 Lily 书单里的作品，也可以从读过的书找到下一本。" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="LLTP ARCHIVE" />
 <meta property="og:title" content="阅读路线 · LLTP ARCHIVE" />
-<meta property="og:description" content="沿着六条阅读路线逛 Lily 的书单，按兴趣选第一本，或从读过的书接着读。" />
+<meta property="og:description" content="按阅读难度和六个主题挑选 Lily 书单里的作品，也可以从读过的书找到下一本。" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="canonical" href="https://lltp-archive.cn/network.html" />
 <meta property="og:url" content="https://lltp-archive.cn/network.html" />
@@ -44,13 +44,21 @@
     <h1>阅读路线</h1>
     <a class="link" href="index.html#books">全部书籍 →</a>
   </div>
-  <p>按兴趣出发，或从读过的书接着选。</p>
+  <div class="guide-tools"><strong>阅读难度</strong><button id="guideReset" type="button">清除筛选</button></div>
+  <div id="guideLevels" role="group" aria-label="阅读难度"></div>
+  <details class="guide-help"><summary>难度怎么分？</summary>
+    <p>本站按中文阅读体验估计，译本和个人习惯会影响感受。情绪较重的题材另作提示。</p>
+    <p><b>容易读进去</b>　语言直白，情节或短章容易跟上。</p>
+    <p><b>需要一点耐心</b>　可能要记人物、适应叙事跳转或消化技术细节。</p>
+    <p><b>适合慢慢读</b>　篇幅较长、叙述层次多，或需要仔细体会言外之意。</p>
+  </details>
+  <strong>主题</strong> <span class="guide-note">可搭配难度，再点一次取消</span>
   <div id="guideChoices" role="group" aria-label="选择阅读路线"></div>
   <label class="guide-pick">读过哪本？
     <select id="guideBook"><option value="">选一本，看看接下来读什么</option></select>
   </label>
   <div id="netRoot" aria-live="polite"></div>
-  <p class="guide-note">顺序为本站选读建议，可以跳读。微信读书直达其中一个版本，全文权限以平台为准。</p>
+  <p class="guide-note">推荐为本站编辑建议。微信读书直达其中一个版本，全文权限以平台为准。</p>
 </main>
 
 <footer class="site-foot">

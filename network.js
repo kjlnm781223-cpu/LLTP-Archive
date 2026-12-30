@@ -1,46 +1,47 @@
-// 每条路线的 steps 为 [书籍 ID 尾号、阅读特点、选读理由]。最后一本接到另一条路线。
+// 同一本书可以出现在多个主题中。难度与提示只维护一份，书名与直链取自 books.js。
 (function () {
   "use strict";
-  const routes = [
-    { key: "stage", name: "舞台背后", title: "谁在讲述明星的故事？", steps: [
-      ["032", "访谈体", "先听一支乐队的成员各说各话。像翻花絮采访一样读，碰到说法对不上的地方，先别急着站队。"],
-      ["012", "篇幅短，留意视角", "把一群人的采访换成一个旁观者的回忆。尼克眼里那个夜夜开派对的人，和盖茨比想成为的人，差了多远？"],
-      ["034", "回忆录 · 涉及家庭控制与进食障碍", "最后把话筒交还给童星本人。镜头前那些讨人喜欢的瞬间，回到她自己的生活里，可能完全是另一回事。"]
-    ], bridge: ["033", "同样写亲身经历，欧法洛用十七次险遇串起一生，试着换一种方式读回忆录。"] },
-    { key: "case", name: "一起破案", title: "先认识侦探，再试着抢先破案", steps: [
-      ["002", "短章 · 多视角", "从养老社区四位老友的闲聊读起。先认清各自擅长什么，线索会从聊天里慢慢浮出来。"],
-      ["007", "系列第二部", "趁还记得四位老友，接着读伊丽莎白的旧事。想换一组侦探，也可以直接跳到下一本。"],
-      ["021", "中途切换时空", "跟着华生第一次见福尔摩斯。故事突然换了地点和人物时，记住前半段没解开的疑问。"],
-      ["014", "人物多 · 适合做笔记", "这次换你和波洛比赛。把船上每个人与新娘的关系记下来，再看谁的时间线对不上。"]
-    ], bridge: ["030", "从查案转向心理悬疑。庄园里人人都知道前任女主人的故事，唯独新来的妻子蒙在鼓里。"] },
-    { key: "world", name: "换个世界", title: "如果熟悉的规则突然失效", steps: [
-      ["009", "日志体 · 有技术细节", "在火星上怎么吃饱？不想细算的时候，跟住马克每次遇到的麻烦和解决办法就好。"],
-      ["017", "英式幽默 · 跳跃叙事", "上一本靠计算求生，这次连地球都没了。把它当喜剧读，沿途那些离谱的规定可能比目的地更有意思。"],
-      ["006", "短篇幅 · 设定逐步揭开", "从荒诞的宇宙回到井井有条的社区。留心那些看似普通的词，想想这里的人为安稳放弃了什么。"],
-      ["037", "书信与多层讲述", "从谁来制定规则，读到谁该为创造的生命负责。每次叙述者换人，看看你对“怪物”的判断有没有变。"]
-    ], bridge: ["029", "再看一次创造物脱离掌控，这次走进现实的是两个少年写下、画出的怪物。"] },
-    { key: "love", name: "关系与误解", title: "爱上一个人，还是自己的想象？", steps: [
-      ["011", "对白多 · 人物关系密", "从伊丽莎白和达西的交锋开始。记下你对达西的第一印象，读到那封信时再翻回去。"],
-      ["019", "反讽 · 需要读弦外之音", "这回跟着爱玛给别人配对。每逢她自信满满地下结论，就回头看看对方究竟说过什么。"],
-      ["030", "慢热 · 心理悬疑", "从替别人猜心思，到处处拿自己和一个从未见过的人比较。留意庄园里谁在塑造丽贝卡的形象。"],
-      ["016", "两代人 · 多层转述", "同样是一座困住人的宅子，这次纠葛延续到下一代。先分清两个家庭，再听管家讲往事。"]
-    ], bridge: ["012", "如果还想读执念，换到长岛，看一个人怎样试图把过去原样买回来。"] },
-    { key: "fantasy", name: "奇幻冒险", title: "从发现魔法，到害怕自己的想象", steps: [
-      ["001", "校园冒险 · 系列首册", "跟着哈利第一次进魔法学校。和他一起熟悉新规则，读完第一学年就能收获一个完整的谜底。"],
-      ["031", "系列 · 从第一册开始", "把校园里的身世之谜带上公路。跟着波西一路闯关，碰到哪位希腊神再去认哪位。"],
-      ["029", "偏恐怖 · 现实与幻想交错", "同样有校园和怪物，气氛却暗了下来。想读两个少年之间的秘密、能接受惊悚描写时再翻开。"]
-    ], bridge: ["004", "如果你更在意怪物为什么来，试试这个要男孩说出真话的故事。"] },
-    { key: "memory", name: "记忆与告别", title: "有些事，要怎么说出口？", steps: [
-      ["004", "篇幅短 · 涉及亲人重病", "从怪物讲的三个故事读起。每次觉得自己认出了坏人，先等等，听听怪物怎么说。"],
-      ["005", "长篇 · 战争与失去", "从一个孩子难以说出口的事，走到另一个孩子靠文字度过的战争。死神常提前透露结局，不妨慢慢读相处的日常。"],
-      ["033", "非虚构 · 可分章读", "听完死神讲别人的故事，换成当事人回忆与死亡擦肩的瞬间。每次读一章，也能看见她在不同年纪怕失去什么。"]
-    ], bridge: ["006", "如果可以把痛苦的记忆交出去，你愿意吗？换一本短小说，看看整个社区的选择。"] }
+  const themes = {
+    stage: ["聚光灯下", "032 034"],
+    case: ["推理与悬疑", "002 007 021 014 030 029"],
+    world: ["科幻与想象", "009 017 006 037"],
+    love: ["爱情与人性", "011 019 012 030 016 032"],
+    fantasy: ["奇幻与冒险", "001 031 004 029"],
+    memory: ["成长与生命", "004 006 005 033 034 037"]
+  };
+  const levels = ["容易读进去", "需要一点耐心", "适合慢慢读"];
+  // 编号、难度、阅读特点、一句话推荐、按兴趣分支的下一本
+  const entries = [
+    ["032", 0, "口述史形式 · 多人访谈", "像在看一部乐队解散多年后的纪录片，每个成员都对当年的事情有自己的说法。", { "想听明星亲口讲述成名的代价":"034", "更在意舞台下那段求而不得的感情":"012" }],
+    ["034", 0, "回忆录 · 涉及家庭控制与进食障碍", "当一个童星终于有机会决定自己想做什么，她首先要弄清楚哪些愿望其实属于妈妈。", { "想再听听聚光灯下的另一种声音":"032", "想读更多关于身体和记忆的亲身经历":"033" }],
+    ["002", 0, "短章 · 群像 · 英式幽默", "四个退休老人凑在一起研究命案，破案之余还得顾着下午茶。", { "舍不得这四位老朋友":"007", "想换一组刚认识的侦探搭档":"021" }],
+    ["007", 1, "系列第二部 · 多线并行", "刚熟悉养老社区的日常，伊丽莎白做特工时的往事就找上门来了。", { "想知道四位老友怎么开始破案":"002", "喜欢从一群各怀心事的人里找凶手":"014" }],
+    ["021", 1, "古典推理 · 中途切换时空", "在华生眼里，福尔摩斯最初只是个知识面古怪、还会在家做实验的室友。", { "想再看一位名侦探怎么破案":"014", "喜欢破案搭档之间的日常":"002" }],
+    ["014", 1, "人物众多 · 不在场证明", "一场本该令人羡慕的蜜月旅行，同船的人却或多或少都有理由恨这位新娘。", { "喜欢从小细节推演案情":"021", "对婚姻里的秘密更感兴趣":"030" }],
+    ["030", 1, "慢热 · 心理悬疑", "新婚妻子住进丈夫的庄园，却发现自己处处都在和一个已经死去的女人较量。", { "喜欢阴郁的宅邸与挥之不去的旧爱":"016", "想再读一段被嫉妒笼罩的婚姻":"014" }],
+    ["029", 2, "现实与幻想交错 · 含恐怖描写", "两个少年，一个写故事，一个画插图，直到他们创造的怪物真的出现在树林里。", { "好奇创造者要为怪物负多少责任":"037", "想读另一个藏着心事的少年与怪物":"004" }],
+    ["009", 1, "日志体 · 技术细节较多", "很难想象，有一天你会这么关心一个人在火星上种的土豆。", { "喜欢绝境中还有心情开玩笑的人":"017", "想从科学能做什么读到科学该做什么":"037" }],
+    ["017", 1, "荒诞幽默 · 叙事跳跃", "地球因为妨碍星际公路建设被拆除了，而这还只是故事的开头。", { "想看更讲科学的太空求生":"009", "对荒唐规定背后的社会秩序感兴趣":"006" }],
+    ["006", 0, "篇幅较短 · 反乌托邦", "在一个连痛苦都被消除了的社会里，只有极少数人知道人类曾经怎样生活。", { "在意被群体排斥的孤独感":"037", "想知道痛苦的记忆为什么值得留下":"033" }],
+    ["037", 2, "书信体 · 多层叙述", "一个刚刚来到世界、还没有做过任何坏事的生命，睁开眼睛就被创造他的人抛弃了。", { "对创造出来的怪物与创造者的关系感兴趣":"029", "在意被排斥之后产生的仇恨与报复":"016", "想继续读个体与社会规则的冲突":"006" }],
+    ["011", 1, "对白密集 · 社交礼仪", "如果喜欢看聪明人之间的唇枪舌剑，伊丽莎白和达西的几次交锋就很值得读。", { "喜欢奥斯汀笔下的误会和反讽":"019", "想看财富与出身怎样影响一段爱情":"012" }],
+    ["019", 2, "人物关系密集 · 反讽", "一个热衷于替别人撮合姻缘的女孩，对自己的感情却迟钝得很。", { "还想读一段从误解开始的感情":"011", "想换个角度看旁观者眼里的爱情":"012" }],
+    ["012", 1, "篇幅较短 · 旁观者视角", "整个纽约都在谈论盖茨比，却很少有人知道他为什么要举办那些盛大的派对。", { "想看放不下的旧爱怎样变成执念":"016", "在意爱情里的阶级差距":"011" }],
+    ["016", 2, "跨越两代 · 多人转述", "两个人没能在一起，后来连他们的下一代也没能逃过这段感情的影响。", { "喜欢旧宅里挥之不去的往事":"030", "在意孤独与报复如何互相滋养":"037" }],
+    ["001", 0, "校园冒险 · 系列首册", "即使看过电影，跟着哈利逛一趟对角巷，还是能发现许多银幕上没来得及讲的细节。", { "想再跟着少年发现自己的身世":"031", "想把魔法校园换成暗黑校园":"029" }],
+    ["031", 0, "希腊神话 · 建议从第一册开始", "如果希腊神话里的众神一直活到了今天，他们的孩子还得照常上学。", { "喜欢藏在日常生活里的魔法世界":"001", "想换个宇宙继续荒唐又好笑的冒险":"017" }],
+    ["004", 0, "篇幅较短 · 涉及亲人重病", "有时候，最难承认的是自己对深爱的人也曾产生过不那么美好的念头。", { "想看另一个孩子如何面对失去":"005", "对母子关系里难以启齿的情感有共鸣":"034" }],
+    ["005", 2, "长篇 · 非线性叙事 · 战争与失去", "一个在战争中爱上文字的女孩，和一个记住了她的死神。", { "想从死神的讲述换到幸存者的回忆":"033", "喜欢用童话讲述告别的方式":"004" }],
+    ["033", 1, "非虚构 · 时间交错 · 可分章读", "玛姬·欧法洛用十七次与死亡擦肩而过的经历，写成了一本关于自己如何活到今天的回忆录。", { "想读另一位女性如何重新讲述自己的人生":"034", "想从虚构故事里读生死与记忆":"005" }]
   ];
-  const books = new Map(window.BOOKS.map(b => [b.id, b]));
-  const book = id => books.get("book-" + id);
+  const books = new Map(window.BOOKS.map(b => [b.id.slice(5), b]));
+  const catalog = new Map(entries.map(([id, level, pace, line, next]) =>
+    [id, { book: books.get(id), level, pace, line, next }]));
   const root = document.getElementById("netRoot");
   const choices = document.getElementById("guideChoices");
+  const difficulty = document.getElementById("guideLevels");
   const pick = document.getElementById("guideBook");
+  const reset = document.getElementById("guideReset");
   function add(parent, tag, cls, text) {
     const item = document.createElement(tag);
     item.className = cls;
@@ -48,58 +49,76 @@
     parent.appendChild(item);
     return item;
   }
-  function show(route, from) {
-    pick.value = from || "";
-    Array.from(choices.children).forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.key === route.key)));
+
+  // 保留旧的主题和书籍分享链接。第二段是可选难度。
+  let mode, level;
+  function select(key, value) {
+    location.hash = key + (value === -1 ? "" : "/" + value);
+  }
+  Object.entries(themes).forEach(([key, [name]], i) => {
+    const btn = add(choices, "button", "");
+    btn.type = "button";
+    btn.dataset.key = key;
+    add(btn, "small", "", "0" + (i + 1));
+    btn.append(name);
+    btn.onclick = () => select(mode === key ? "all" : key, level);
+  });
+  levels.forEach((label, i) => {
+    const btn = add(difficulty, "button", "", label);
+    btn.type = "button";
+    add(btn, "small", "");
+    btn.onclick = () => select(mode, level === i ? -1 : i);
+  });
+  catalog.forEach(({book}, id) => pick.add(new Option(book.title, id)));
+  pick.onchange = () => select(pick.value || "all", -1);
+  reset.onclick = () => select("all", -1);
+
+  function render() {
+    const [key, value] = location.hash.slice(1).split("/");
+    const from = catalog.get(key);
+    const theme = Object.prototype.hasOwnProperty.call(themes, key) && themes[key];
+    mode = theme || from ? key : "all";
+    level = /^[012]$/.test(value) ? Number(value) : -1;
+    pick.value = from ? key : "";
+    reset.disabled = mode === "all" && level === -1;
+    for (const btn of choices.children) btn.setAttribute("aria-pressed", String(mode === btn.dataset.key));
+
+    const branches = from ? Object.entries(from.next) : [];
+    const ids = from ? branches.map(pair => pair[1]) : theme ? theme[1].split(" ") : Array.from(catalog.keys());
+    const count = i => ids.filter(id => catalog.get(id).level === i).length;
+    Array.from(difficulty.children).forEach((btn, i) => {
+      btn.setAttribute("aria-pressed", String(level === i));
+      btn.querySelector("small").textContent = count(i) + " 本";
+    });
+    const visible = ids.filter(id => level === -1 || catalog.get(id).level === level);
+    if (!from) visible.sort((a,b) => catalog.get(a).level - catalog.get(b).level);
     root.replaceChildren();
-    const index = route.steps.findIndex(step => step[0] === from);
-    const next = route.steps[index + 1] || route.bridge;
     const header = add(root, "div", "guide-banner");
-    add(header, "small", "", index < 0 ? route.name + "  /  " + route.steps.length + " 本" : "读完《" + book(from).title + "》之后");
-    if (index < 0) add(header, "h2", "", route.title);
-    else {
-      add(header, "a", "guide-next", "接着读《" + book(next[0]).title + "》 →").href = "book.html?id=" + book(next[0]).id;
-      add(header, "p", "", next[2] || next[1]);
+    add(header, "small", "", (level < 0 ? "全部难度" : levels[level]) + "  /  " + visible.length + " 本");
+    add(header, "h2", "", from ? "读完《" + from.book.title + "》之后" : theme ? theme[0] : "全部书目");
+    if (!visible.length) {
+      const clear = add(root, "button", "guide-more", "这个难度暂无匹配，查看全部难度 →");
+      clear.onclick = () => select(mode, -1);
+      return;
     }
-    const list = add(root, "ol", "guide-list");
-    route.steps.forEach(([id, pace, why], i) => {
-      const b = book(id);
-      const item = add(list, "li", i === index ? "guide-from" : "");
-      add(item, "span", "guide-no", String(i + 1).padStart(2, "0"));
-      const info = add(item, "div", "guide-info");
-      add(info, "a", "guide-title", b.title + " →").href = "book.html?id=" + b.id;
-      add(info, "div", "guide-pace", pace);
-      if (index < 0 || i !== index + 1) add(info, "p", "", why);
-      if (b.wereadUrl) {
+    const list = add(root, "ul", "guide-list");
+    visible.forEach(id => {
+      const {book, level, pace, line} = catalog.get(id);
+      const info = add(add(list, "li", ""), "div", "guide-info");
+      if (from) add(info, "div", "guide-reason", branches.find(pair => pair[1] === id)[0] + " ↓");
+      add(info, "a", "guide-title", book.title + " →").href = "book.html?id=" + book.id;
+      const meta = add(info, "div", "guide-pace");
+      add(meta, "span", "guide-level level-" + level, levels[level]);
+      meta.append(pace);
+      add(info, "p", "", line);
+      if (book.wereadUrl) {
         const link = add(info, "a", "wr-mark", "微信读书直达 ↗");
-        link.href = b.wereadUrl;
+        link.href = book.wereadUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
       }
     });
-    const target = routes.find(r => r.steps.some(s => s[0] === route.bridge[0]));
-    add(root, "a", "guide-more", "换条路线 · " + target.name + " →").href = "#" + target.key;
   }
-  function sync() {
-    const key = location.hash.slice(1);
-    const chosen = routes.find(r => r.steps.some(s => s[0] === key));
-    show(chosen || routes.find(r => r.key === key) || routes[0], chosen && key);
-  }
-  routes.forEach((route, i) => {
-    const btn = add(choices, "button", "", "");
-    btn.type = "button";
-    btn.dataset.key = route.key;
-    add(btn, "small", "", "0" + (i + 1));
-    btn.append(route.name);
-    btn.onclick = () => { location.hash = route.key; };
-    const group = add(pick, "optgroup", "");
-    group.label = route.name;
-    route.steps.forEach(([id]) => group.append(new Option(book(id).title, id)));
-  });
-  pick.onchange = () => { location.hash = pick.value || choices.querySelector('[aria-pressed="true"]').dataset.key; };
-  window.addEventListener("hashchange", sync);
-  root.addEventListener("click", e => {
-    if (e.target.matches(".guide-more")) choices.scrollIntoView({block:"center"});
-  });
-  sync();
+  window.addEventListener("hashchange", render);
+  render();
 })();
