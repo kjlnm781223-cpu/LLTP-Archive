@@ -50,72 +50,129 @@
     return item;
   }
 
-  // 保留旧的主题和书籍分享链接。第二段是可选难度。
+  const get = id => document.getElementById(id);
+  const browse = get("browseMode"), next = get("nextMode");
+  const start = get("guideStart"), source = get("guideSource"), query = get("guideQuery");
+  const topButton = get("guideTop");
   let mode, level;
-  function select(key, value) {
-    location.hash = key + (value === -1 ? "" : "/" + value);
+  let lastBrowse = "all", lastNext = "next";
+
+  // 筛选状态可以分享，逐次点选不堆积浏览器回退记录。
+  function select(key, value = -1) {
+    history.replaceState(history.state, "", "#" + key + (value < 0 ? "" : "/" + value));
+    render();
   }
-  Object.entries(themes).forEach(([key, [name]], i) => {
-    const btn = add(choices, "button", "");
+  function switchMode(hash) {
+    const [key, value] = hash.split("/");
+    select(key, value == null ? -1 : Number(value));
+  }
+  browse.onclick = () => switchMode(lastBrowse);
+  next.onclick = () => switchMode(lastNext);
+  reset.onclick = () => select(catalog.has(mode) ? mode : "all");
+  const idsFor = key => catalog.has(key) ? Object.values(catalog.get(key).next)
+    : Object.prototype.hasOwnProperty.call(themes, key) ? themes[key][1].split(" ") : Array.from(catalog.keys());
+
+  Object.entries(themes).forEach(([key, [name]]) => {
+    const btn = add(choices, "button", "", name);
     btn.type = "button";
     btn.dataset.key = key;
-    add(btn, "small", "", "0" + (i + 1));
-    btn.append(name);
     btn.onclick = () => select(mode === key ? "all" : key, level);
   });
-  levels.forEach((label, i) => {
+  ["难度不限", ...levels].forEach((label, index) => {
     const btn = add(difficulty, "button", "", label);
     btn.type = "button";
-    add(btn, "small", "");
-    btn.onclick = () => select(mode, level === i ? -1 : i);
+    btn.onclick = () => select(mode, level === index - 1 ? -1 : index - 1);
   });
-  catalog.forEach(({book}, id) => pick.add(new Option(book.title, id)));
-  pick.onchange = () => select(pick.value || "all", -1);
-  reset.onclick = () => select("all", -1);
+
+  function jumpUp() {
+    window.scrollTo({top:0, behavior:"instant"});
+    (choices.hidden ? next : browse).focus({preventScroll:true});
+  }
+  topButton.onclick = jumpUp;
+  function updateTop() {
+    topButton.hidden = get("guideStatus").getBoundingClientRect().bottom > 50;
+  }
+  window.addEventListener("scroll", updateTop, {passive:true});
+  const normalize = text => text.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu,"");
+  function showPicker() {
+    pick.replaceChildren();
+    const term = normalize(query.value);
+    catalog.forEach(({book}, id) => {
+      if (![book.title, book.originalTitle, book.author, ...(book.aliases || [])].some(s => normalize(s || "").includes(term))) return;
+      const btn = add(pick, "button", "", book.title);
+      btn.type = "button";
+      btn.onclick = () => { select(id); jumpUp(); };
+    });
+    if (!pick.childElementCount) add(pick, "p", "", "没有找到这本书，试试简短的书名。");
+  }
+  query.oninput = showPicker;
 
   function render() {
-    const [key, value] = location.hash.slice(1).split("/");
+    const hash = location.hash.slice(1);
+    const [key, value] = hash.split("/");
     const from = catalog.get(key);
     const theme = Object.prototype.hasOwnProperty.call(themes, key) && themes[key];
-    mode = theme || from ? key : "all";
+    mode = theme || from || key === "next" ? key : "all";
     level = /^[012]$/.test(value) ? Number(value) : -1;
-    pick.value = from ? key : "";
-    reset.disabled = mode === "all" && level === -1;
-    for (const btn of choices.children) btn.setAttribute("aria-pressed", String(mode === btn.dataset.key));
-
-    const branches = from ? Object.entries(from.next) : [];
-    const ids = from ? branches.map(pair => pair[1]) : theme ? theme[1].split(" ") : Array.from(catalog.keys());
-    const count = i => ids.filter(id => catalog.get(id).level === i).length;
-    Array.from(difficulty.children).forEach((btn, i) => {
-      btn.setAttribute("aria-pressed", String(level === i));
-      btn.querySelector("small").textContent = count(i) + " 本";
-    });
-    const visible = ids.filter(id => level === -1 || catalog.get(id).level === level);
-    if (!from) visible.sort((a,b) => catalog.get(a).level - catalog.get(b).level);
+    const choosing = mode === "next";
+    const related = choosing || !!from;
+    if (related) lastNext = hash;
+    else lastBrowse = hash || "all";
+    next.setAttribute("aria-pressed", String(related));
+    browse.setAttribute("aria-pressed", String(!related));
+    start.hidden = !choosing;
+    choices.hidden = related;
+    source.hidden = !from;
+    get("guideFilters").hidden = get("guideStatus").hidden = choosing;
+    reset.hidden = level < 0 && !theme;
     root.replaceChildren();
-    const header = add(root, "div", "guide-banner");
-    add(header, "small", "", (level < 0 ? "全部难度" : levels[level]) + "  /  " + visible.length + " 本");
-    add(header, "h2", "", from ? "读完《" + from.book.title + "》之后" : theme ? theme[0] : "全部书目");
+    source.replaceChildren();
+    updateTop();
+    if (choosing) { showPicker(); return; }
+    if (from) {
+      add(source, "h2", "", "读完《" + from.book.title + "》");
+      const change = add(source, "button", "", "换一本");
+      change.onclick = () => { query.value = ""; select("next"); query.focus(); };
+    }
+    const ids = idsFor(mode);
+    const fits = id => level < 0 || catalog.get(id).level === level;
+    for (const btn of choices.children) {
+      btn.setAttribute("aria-pressed", String(mode === btn.dataset.key));
+      btn.disabled = mode !== btn.dataset.key && !idsFor(btn.dataset.key).some(fits);
+    }
+    Array.from(difficulty.children).forEach((btn, i) => {
+      btn.setAttribute("aria-pressed", String(level === i - 1));
+      btn.disabled = i > 0 && i - 1 !== level && !ids.some(id => catalog.get(id).level === i - 1);
+    });
+    const visible = ids.filter(fits);
+    if (!from) visible.sort((a,b) => catalog.get(a).level - catalog.get(b).level);
+    get("guideCount").textContent = (from ? "接下来可以读" : theme ? theme[0] : "全部主题") + " · " + visible.length + " 本";
     if (!visible.length) {
       const clear = add(root, "button", "guide-more", "这个难度暂无匹配，查看全部难度 →");
-      clear.onclick = () => select(mode, -1);
+      clear.onclick = () => select(mode);
       return;
     }
     const list = add(root, "ul", "guide-list");
     visible.forEach(id => {
       const {book, level, pace, line} = catalog.get(id);
-      const info = add(add(list, "li", ""), "div", "guide-info");
-      if (from) add(info, "div", "guide-reason", branches.find(pair => pair[1] === id)[0] + " ↓");
-      add(info, "a", "guide-title", book.title + " →").href = "book.html?id=" + book.id;
-      const meta = add(info, "div", "guide-pace");
-      add(meta, "span", "guide-level level-" + level, levels[level]);
-      meta.append(pace);
+      const item = add(list, "li", "level-" + level);
+      if (from) add(item, "div", "guide-reason", Object.keys(from.next).find(k => from.next[k] === id) + " ↓");
+      const link = add(item, "a", "guide-detail");
+      link.href = "book.html?id=" + book.id;
+      const cover = add(link, "span", "guide-cover art-" + (Number(id) % 3));
+      cover.setAttribute("aria-hidden", "true");
+      add(cover, "span", "", "LLTP");
+      const info = add(link, "div", "guide-info");
+      add(info, "h3", "guide-title", book.title);
+      add(info, "span", "guide-pace", pace);
       add(info, "p", "", line);
+      const foot = add(item, "div", "guide-foot");
+      add(foot, "span", "guide-level", levels[level]);
       if (book.wereadUrl) {
-        const link = add(info, "a", "wr-mark", "微信读书直达 ↗");
-        link.href = book.wereadUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
+        const read = add(foot, "a", "wr-mark", "微信读书直达 ↗");
+        read.href = book.wereadUrl;
+        read.target = "_blank";
+        read.rel = "noopener noreferrer";
       }
     });
   }
